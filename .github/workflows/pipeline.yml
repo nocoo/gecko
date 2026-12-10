@@ -39,7 +39,7 @@ jobs:
       artifact-path: apps/web-dashboard
       artifact-unpack-command: tar -xzf b1-dist.tgz && rm -f b1-dist.tgz
       deploy-cli: cf
-      cf-version: 1.0.0-beta.13
+      cf-version: "1.0.0"
       d1-migrations: true
       d1-databases: f66490d2-e7b3-43e8-a30c-2b34111141d7
       deploy-env: GECKO_SKIP_BUILD=1
