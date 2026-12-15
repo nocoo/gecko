@@ -10,7 +10,6 @@ on:
 env:
   BUN_VERSION: "1.4.2"
   NODE_VERSION: "26.12.1"
-  WRANGLER_SEND_METRICS: "false"
   CI: "true"
 
 jobs:
