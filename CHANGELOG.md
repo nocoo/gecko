@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.7] - 2026-12-19
+
+### Security
+- bump base-ci to v2026.27 and Node.js to 26.15.1 (CVE-2026-143945)
+
 ## [2.0.6] - 2026-11-17
 
 ### Fixed

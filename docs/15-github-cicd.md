@@ -85,7 +85,7 @@ push main / bun run release
 - `package-version-match`：tag 路径为 true
 - `allowed-source-events: push`
 - `require-fresh-main: true`（非 tag）
-- `package-manager: bun`，`runtime-version: "1.4.2"`，`node-version: "26.12.1"`
+- `package-manager: bun`，`runtime-version: "1.4.2"`，`node-version: "26.15.1"`
 - `working-directory: apps/web-dashboard`
 - `install-policy: project`
 - `deploy-cli: cf`，`cf-version: 1.0.0-beta.13`
