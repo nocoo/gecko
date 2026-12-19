@@ -27,7 +27,7 @@ jobs:
           working-directory: apps/web-dashboard
           bun-version: ${{ env.BUN_VERSION }}
           install-policy: project
-          pre-command: cf workers types && vinext typegen
+          pre-command: ./node_modules/.bin/cf workers types && ./node_modules/.bin/vinext typegen
       - name: Check tools tsconfig
         working-directory: apps/web-dashboard
         run: bun check --no-script -p tsconfig.tools.json
