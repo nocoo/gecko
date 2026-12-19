@@ -4,6 +4,7 @@
 // DELETE /api/categories — Delete a custom category
 
 import { randomUUID } from "node:crypto";
+
 import { jsonError, jsonOk, requireSession } from "@/lib/api-helpers";
 import { execute, query } from "@/lib/d1";
 import { seedDefaultCategories } from "@/lib/seed-categories";

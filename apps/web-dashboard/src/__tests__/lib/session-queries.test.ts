@@ -7,7 +7,8 @@
  * 3. Zero-duration sessions after clipping are filtered out
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { mockD1 } from "../test-env";
 
 // ---------------------------------------------------------------------------

@@ -1,5 +1,6 @@
+import { describe, expect, test } from "bun:test";
 import { createServer } from "node:net";
-import { describe, expect, test } from "vitest";
+
 import { assertPortFree, TEST_DB_ID } from "../../../scripts/run-tests";
 
 describe("run-tests helpers", () => {

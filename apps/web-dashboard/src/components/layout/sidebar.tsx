@@ -36,6 +36,7 @@ import {
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useCallback, useState } from "react";
+
 import { useMe } from "@/hooks/use-me";
 import { APP_VERSION } from "@/lib/version";
 

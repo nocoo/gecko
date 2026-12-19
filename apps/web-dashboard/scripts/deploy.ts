@@ -17,8 +17,8 @@ import {
   type DeployStage,
   type GeneratedWorkerConfig,
   inspectGeneratedWorkerConfig,
-  PRODUCTION_DB_ID,
   parseDeployStage,
+  PRODUCTION_DB_ID,
 } from "./worker-stage";
 
 export type DeployAdapter = {

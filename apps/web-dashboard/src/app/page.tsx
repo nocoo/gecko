@@ -22,11 +22,12 @@ import {
   Cell,
   Pie,
   PieChart,
-  Tooltip as RechartsTooltip,
   ResponsiveContainer,
+  Tooltip as RechartsTooltip,
   XAxis,
   YAxis,
 } from "recharts";
+
 import { useMe } from "@/hooks/use-me";
 import { AXIS_CONFIG, BAR_RADIUS, formatDurationCompact, getChartColor } from "@/lib/chart-config";
 import { CHART_COLORS, chartPrimary, withAlpha } from "@/lib/palette";

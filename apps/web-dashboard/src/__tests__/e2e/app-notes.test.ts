@@ -1,4 +1,5 @@
-import { beforeAll, describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test } from "bun:test";
+
 import { humanApi, jsonBody, makeSession, syncSessions } from "./harness";
 
 describe("E2E: App Notes API", () => {

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import { visit } from "./navigation";
 
 for (const [route, label] of [

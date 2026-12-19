@@ -3,7 +3,8 @@
  * These are exported with _ prefix specifically for testing.
  */
 
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "bun:test";
+
 import { mockD1 } from "../test-env";
 
 // ---------------------------------------------------------------------------

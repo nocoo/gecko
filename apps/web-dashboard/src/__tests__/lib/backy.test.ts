@@ -2,12 +2,13 @@
  * Tests for backy.ts — types and pure utility functions.
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import {
   BACKUP_SCHEMA_VERSION,
-  BACKY_SETTING_KEYS,
   type BackupEnvelope,
   type BackupStats,
+  BACKY_SETTING_KEYS,
   buildBackupTag,
   buildFileName,
   compressEnvelope,

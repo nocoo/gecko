@@ -1,4 +1,5 @@
 import { bindings, defineConfig, defineWorker, triggers } from "cf/config";
+
 import {
   ACCESS_AUD,
   COMPATIBILITY_DATE,

@@ -5,7 +5,7 @@
  * modules are awkward to import in unit tests).
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
 
 // ---------------------------------------------------------------------------
 // Types (mirrored from route)

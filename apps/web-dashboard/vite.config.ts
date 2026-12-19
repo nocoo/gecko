@@ -1,8 +1,10 @@
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+
 import { cloudflare } from "@cloudflare/vite-plugin";
 import vinext from "vinext";
 import { defineConfig } from "vite";
+
 import { localPersistPath } from "./scripts/db-local";
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));

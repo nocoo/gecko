@@ -1,4 +1,5 @@
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
+
 import { patchTestEnv } from "@/lib/runtime-env";
 import type { AiAnalysisResult } from "@/services/analyze-core";
 import type { DailyStats } from "@/services/daily-stats";
@@ -6,9 +7,10 @@ import {
   formatHighlights,
   formatImprovements,
   formatTimeSegments,
-  type SendAnalysisEmailParams,
   sendAnalysisEmail,
+  type SendAnalysisEmailParams,
 } from "@/services/email-notification";
+
 import { mockD1 } from "../test-env";
 
 function makeParams(overrides?: Partial<SendAnalysisEmailParams>): SendAnalysisEmailParams {

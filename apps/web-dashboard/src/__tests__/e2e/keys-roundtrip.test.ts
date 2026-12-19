@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { humanApi, jsonBody } from "./harness";
 
 describe("E2E: API Keys round-trip", () => {

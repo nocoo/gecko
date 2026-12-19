@@ -1,5 +1,7 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { AUTHOR_PROFILE_URL, hashEmail } from "@/lib/author-profile";
+
 import { humanRequest, installHumanTestEnv, mockExternalFetch, TEST_EMAIL } from "../test-env";
 
 describe("GET /api/me", () => {

@@ -2,7 +2,8 @@
  * Unit tests for score card utility functions.
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { getScoreColor, getScoreLabel, SCORE_DIMENSIONS } from "@/components/daily/score-cards";
 
 // ---------------------------------------------------------------------------

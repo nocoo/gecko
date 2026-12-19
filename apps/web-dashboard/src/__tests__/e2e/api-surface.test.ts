@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { API_SURFACE } from "./api-surface";
 import { api, BASE_URL, humanHeaders, machineHeaders } from "./harness";
 

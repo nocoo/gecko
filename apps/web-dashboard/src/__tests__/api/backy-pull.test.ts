@@ -5,9 +5,11 @@
  * Auth is via X-Webhook-Key header → pull key lookup (no session).
  */
 
+import { describe, expect, test } from "bun:test";
 import { gunzipSync } from "node:zlib";
-import { describe, expect, test } from "vitest";
+
 import type { BackupEnvelope } from "@/lib/backy";
+
 import { humanRequest, mockD1BySql, mockExternalFetch } from "../test-env";
 
 const VALID_PULL_KEY = `bpk_${"ab".repeat(32)}`;

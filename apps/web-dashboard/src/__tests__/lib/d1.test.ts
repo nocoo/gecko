@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { batchExecute, execute, query, setD1 } from "../../lib/d1";
 import { mockD1, ScriptedD1 } from "../test-env";
 

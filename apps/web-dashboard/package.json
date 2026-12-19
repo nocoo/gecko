@@ -3,22 +3,26 @@
   "version": "2.0.7",
   "description": "Gecko screen time dashboard",
   "type": "module",
+  "packageManager": "bun@1.5.0",
   "engines": {
-    "node": "^22.18.0 || ^24.0.0 || >=26.0.0"
+    "node": "^22.18.0 || ^24.0.0 || >=26.0.0",
+    "bun": ">=1.5.0"
   },
   "scripts": {
     "dev": "vinext dev --port 7018",
     "build": "vinext build",
     "start": "vinext start --port 7018",
     "db:local": "bun run scripts/db-local.ts",
-    "typecheck": "cf workers types && vinext typegen && tsc --noEmit && tsc --noEmit -p tsconfig.tools.json",
-    "lint": "biome check --error-on-warnings --max-diagnostics=500 .",
-    "lint:fix": "biome check --write --error-on-warnings --max-diagnostics=500 .",
-    "format": "biome format --write .",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
-    "test:l1": "vitest run --coverage",
+    "typecheck": "cf workers types && vinext typegen && bun check --no-script && bun check --no-script -p tsconfig.tools.json",
+    "lint": "bun lint --no-script --max-warnings=0",
+    "lint:fix": "bun lint --no-script --fix",
+    "format": "bun fmt --check --no-script",
+    "format:write": "bun fmt --no-script",
+    "check": "bun fmt --check --no-script && bun lint --no-script --max-warnings=0 && bun run typecheck",
+    "test": "bun test --path-ignore-patterns='src/__tests__/e2e/**' --path-ignore-patterns='e2e/**'",
+    "test:watch": "bun test --watch --path-ignore-patterns='src/__tests__/e2e/**' --path-ignore-patterns='e2e/**'",
+    "test:coverage": "bun test --coverage --coverage-reporter=text --coverage-reporter=lcov --coverage-dir=coverage --path-ignore-patterns='src/__tests__/e2e/**' --path-ignore-patterns='e2e/**'",
+    "test:l1": "bun run test:coverage",
     "test:l2": "bun run scripts/run-tests.ts l2",
     "test:l3": "bun run scripts/run-tests.ts l3",
     "test:e2e": "bun run test:l2",
@@ -30,7 +34,6 @@
     "cd:publish": "bun run scripts/cd-publish.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
     "@cloudflare/vite-plugin": "2.0.0",
     "@playwright/test": "^1.63.0",
     "@tailwindcss/postcss": "^4.3.3",
@@ -39,13 +42,10 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.1",
     "@vitejs/plugin-rsc": "0.5.41",
-    "@vitest/coverage-v8": "5.0.3",
     "cf": "1.0.0",
     "image-size": "2.0.4",
     "tailwindcss": "^4.3.3",
-    "typescript": "7.0.2",
-    "vite": "8.3.7",
-    "vitest": "5.0.3"
+    "vite": "8.3.7"
   },
   "dependencies": {
     "@nocoo/basalt": "^3.6.3",

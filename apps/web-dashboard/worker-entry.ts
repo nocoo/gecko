@@ -1,4 +1,5 @@
 import app from "vinext/server/app-router-entry";
+
 import { runAutoAnalyzeTick } from "./src/lib/auto-analyze";
 
 export default {

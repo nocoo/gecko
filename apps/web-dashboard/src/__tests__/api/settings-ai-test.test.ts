@@ -1,4 +1,5 @@
-import { afterEach, describe, expect, test } from "vitest";
+import { afterEach, describe, expect, test } from "bun:test";
+
 import { __testOverrides } from "../setup";
 import { humanRequest, mockD1 } from "../test-env";
 

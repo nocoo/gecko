@@ -3,8 +3,8 @@
 import { AppHeader, AppHeaderMenuButton, ProjectLinks } from "@nocoo/basalt/components/app-header";
 import {
   AppMain,
-  AppSkipLink,
   AppShell as BasaltAppShell,
+  AppSkipLink,
 } from "@nocoo/basalt/components/app-shell";
 import {
   Sheet,
@@ -19,8 +19,10 @@ import { LinkProvider } from "@nocoo/basalt/providers/link";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+
 import { useIsMobile } from "@/hooks/use-mobile";
 import { getPageBreadcrumbs } from "@/lib/page-navigation";
+
 import { MobileNavProvider, useMobileNav } from "./mobile-nav-context";
 import { PersistedSidebarProvider, Sidebar } from "./sidebar";
 import { ThemeToggle } from "./theme-toggle";

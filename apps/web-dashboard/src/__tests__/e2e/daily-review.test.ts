@@ -1,4 +1,5 @@
-import { beforeAll, describe, expect, test } from "vitest";
+import { beforeAll, describe, expect, test } from "bun:test";
+
 import { humanApi, jsonBody, makeSession, syncSessions } from "./harness";
 
 const SEED_DATE_EPOCH_START = 1772121600;

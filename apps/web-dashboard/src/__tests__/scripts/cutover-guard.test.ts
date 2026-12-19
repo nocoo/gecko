@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import {
   approvalForDeploy,
   assertNotTestProcess,
@@ -105,7 +106,7 @@ describe("cutover-guard", () => {
     ).toBe(true);
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(process.exitCode).toBe(1);
-    process.exitCode = previous;
+    process.exitCode = previous ?? 0;
   });
 
   test("assertStageConfig rejects wrong worker identity and stage fields", () => {

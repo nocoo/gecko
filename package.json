@@ -2,12 +2,16 @@
   "name": "gecko",
   "version": "2.0.7",
   "private": true,
+  "packageManager": "bun@1.5.0",
   "scripts": {
     "dev": "bun run --cwd apps/web-dashboard dev",
-    "prepare": "husky",
     "release": "bun run scripts/release.ts",
     "typecheck": "bun run --cwd apps/web-dashboard typecheck",
     "lint": "bun run --cwd apps/web-dashboard lint",
+    "lint:fix": "bun run --cwd apps/web-dashboard lint:fix",
+    "format": "bun run --cwd apps/web-dashboard format",
+    "format:write": "bun run --cwd apps/web-dashboard format:write",
+    "check": "bun run --cwd apps/web-dashboard check",
     "test:l1": "bun run --cwd apps/web-dashboard test:coverage",
     "gate:l1-selftest": "python3 -B scripts/gate_l1_selftest.py",
     "test:l2": "bun run --cwd apps/web-dashboard test:l2",
@@ -15,7 +19,6 @@
     "test:e2e:bdd": "bun run test:l3"
   },
   "devDependencies": {
-    "@nocoo/basalt": "^3.6.3",
-    "husky": "^9.1.7"
+    "@nocoo/basalt": "^3.6.3"
   }
 }

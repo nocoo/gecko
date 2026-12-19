@@ -2,8 +2,10 @@
  * Tests for daily-summary-repo.ts — CRUD via D1 REST API.
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { dailySummaryRepo } from "@/lib/daily-summary-repo";
+
 import { mockD1 } from "../test-env";
 
 // ---------------------------------------------------------------------------

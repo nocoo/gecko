@@ -1,8 +1,11 @@
+#!/bin/sh
 # pre-push: L2 ‖ G2
 #   L2 — API E2E: real HTTP on :17018, isolated Miniflare D1 persist. Not browser BDD.
 #   G2 — security: osv-scanner + gitleaks
 # L3 Playwright BDD is CI / on-demand (`bun run test:l3`), not pre-push.
 # Stop any other vinext dev (e.g. :7018) first — vinext is single-instance.
+
+set -eu
 
 cd apps/web-dashboard
 
@@ -13,7 +16,7 @@ bun run gate:security &
 PID_G2=$!
 
 FAIL=0
-wait $PID_L2 || FAIL=1
-wait $PID_G2 || FAIL=1
+wait "$PID_L2" || FAIL=1
+wait "$PID_G2" || FAIL=1
 
-exit $FAIL
+exit "$FAIL"

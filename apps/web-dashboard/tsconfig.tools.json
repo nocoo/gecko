@@ -20,8 +20,6 @@
   "include": [
     "scripts/**/*.ts",
     "vite.config.ts",
-    "vitest.config.ts",
-    "vitest.l2.config.ts",
     "playwright.config.ts",
     "cloudflare.config.ts",
     "src/__tests__/e2e/**/*.ts",

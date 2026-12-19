@@ -26,6 +26,7 @@ import {
   Zap,
 } from "@nocoo/basalt/icons";
 import type { ComponentProps, FC } from "react";
+
 import { useIsDark } from "@/hooks/use-dark";
 import { getHashColor } from "@/lib/hash-color";
 import { cn } from "@/lib/utils";

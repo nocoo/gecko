@@ -3,10 +3,12 @@
  * /api/backy/push + /api/backy/history route handlers.
  */
 
+import { describe, expect, test } from "bun:test";
 import { gunzipSync } from "node:zlib";
-import { describe, expect, test } from "vitest";
+
 import type { BackupEnvelope } from "@/lib/backy";
 import { executePush } from "@/lib/backy-push";
+
 import { humanRequest, mockD1BySql, mockExternalFetch } from "../test-env";
 
 function mockFetchRouter(opts: {

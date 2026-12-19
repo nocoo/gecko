@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import xml.etree.ElementTree as ET
 
 DEADLINE = time.monotonic() + 480
 ENV = {key: value for key, value in os.environ.items() if key in (
@@ -106,11 +107,43 @@ def link_dependencies(source, target, root, snapshot):
 
 
 def check_tests(path):
-    report = json.loads(path.read_text())
-    if not report.get("success") or not report.get("numTotalTests"):
+    tree = ET.parse(path)
+    root = tree.getroot()
+    total = int(root.attrib.get("tests", "0"))
+    failures = int(root.attrib.get("failures", "0"))
+    errors = int(root.attrib.get("errors", "0"))
+    skipped = int(root.attrib.get("skipped", "0"))
+    if total <= 0 or failures or errors:
         raise RuntimeError("Missing successful nonempty unit-test report")
-    if report.get("numPendingTests", 0) or report.get("numTodoTests", 0):
+    if skipped:
         raise RuntimeError("Required unit tests were skipped")
+
+
+def check_lcov(path, min_lines=90, min_functions=90):
+    if not path.is_file():
+        raise RuntimeError(f"Missing coverage report: {path}")
+    lf = lh = fnf = fnh = records = 0
+    for raw in path.read_text().splitlines():
+        line = raw.strip()
+        if line.startswith("LF:"):
+            lf += int(line[3:] or 0)
+        elif line.startswith("LH:"):
+            lh += int(line[3:] or 0)
+        elif line.startswith("FNF:"):
+            fnf += int(line[4:] or 0)
+        elif line.startswith("FNH:"):
+            fnh += int(line[4:] or 0)
+        elif line == "end_of_record":
+            records += 1
+    if records == 0 or lf == 0 or fnf == 0:
+        raise RuntimeError("Empty LCOV coverage report")
+    lines_pct = 100 * lh / lf
+    funcs_pct = 100 * fnh / fnf
+    if lines_pct < min_lines or funcs_pct < min_functions:
+        raise RuntimeError(
+            f"Web coverage regressed: lines={lines_pct:.2f}% (<{min_lines}%) or "
+            f"functions={funcs_pct:.2f}% (<{min_functions}%)"
+        )
 
 
 def check_native(path, target_name, line_floor, function_floor):
@@ -174,16 +207,14 @@ def materialize_snapshot(root, temporary):
 
 def web_checks(root, snapshot, output):
     web = snapshot / "apps/web-dashboard"
-    run(["bun", "run", "lint"], web)
+    run(["bun", "fmt", "--check", "--no-script"], web)
+    run(["bun", "lint", "--no-script", "--max-warnings=0"], web)
     run(["bun", "run", "typecheck"], web)
-    report = output / "tests.json"
-    reporters = ["--reporter=json", f"--outputFile={report}"]
-    if os.environ.get("GECKO_L1_QUIET") == "1":
-        reporters.append("--silent")
-    else:
-        reporters[:0] = ["--reporter=default"]
-    run(["bun", "run", "test:coverage", "--allowOnly=false", *reporters], web)
+    report = output / "tests.xml"
+    reporters = ["--reporter=junit", f"--reporter-outfile={report}"]
+    run(["bun", "run", "test:coverage", *reporters], web)
     check_tests(report)
+    check_lcov(web / "coverage/lcov.info", 90, 90)
 
 
 def native_checks(root, snapshot, output):
@@ -234,6 +265,6 @@ if __name__ == "__main__":
     try:
         main()
     except (OSError, ValueError, KeyError, StopIteration, RuntimeError,
-            subprocess.SubprocessError) as error:
+            ET.ParseError, subprocess.SubprocessError) as error:
         print(f"pre-commit failed: {error}", file=sys.stderr)
         sys.exit(1)

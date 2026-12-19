@@ -1,5 +1,7 @@
+import { afterEach, describe, expect, test } from "bun:test";
+
 import { createLocalJWKSet, exportJWK, generateKeyPair, SignJWT } from "jose";
-import { afterEach, describe, expect, test } from "vitest";
+
 import {
   AccessError,
   allowedOrigins,

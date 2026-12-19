@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+
 import { humanApi, jsonBody, makeSession, syncSessions } from "./harness";
 
 async function json(

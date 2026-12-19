@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test, vi } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "bun:test";
 
 const fetchMock = vi.fn(async () => new Response("ok"));
 const tickMock = vi.fn(async () => {});

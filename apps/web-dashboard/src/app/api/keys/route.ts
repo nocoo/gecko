@@ -2,6 +2,7 @@
 // GET  /api/keys — List current user's API keys
 
 import { randomUUID } from "node:crypto";
+
 import { jsonError, jsonOk, requireSession } from "@/lib/api-helpers";
 import { generateApiKey, hashApiKey } from "@/lib/api-key";
 import { execute, query } from "@/lib/d1";

@@ -2,8 +2,10 @@
  * Tests for backy-push.ts — push-to-backy orchestration.
  */
 
-import { afterEach, describe, expect, test, vi } from "vitest";
+import { afterEach, describe, expect, test, vi } from "bun:test";
+
 import { executePush } from "@/lib/backy-push";
+
 import { mockD1, mockExternalFetch } from "../test-env";
 
 afterEach(() => {

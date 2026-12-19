@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { historicalSnapshot, inspectBaseline } from "../../../scripts/baseline-d1";
 import { FORWARD_MIGRATION, HISTORICAL_MIGRATIONS } from "../../../scripts/cutover-schema";
 import {

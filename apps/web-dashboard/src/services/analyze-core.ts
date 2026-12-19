@@ -12,6 +12,7 @@
 import type { AiSettingsInput } from "@nocoo/next-ai";
 import { createAiModel, resolveAiConfig } from "@nocoo/next-ai/server";
 import { generateText } from "ai";
+
 import { query } from "@/lib/d1";
 import { dailySummaryRepo } from "@/lib/daily-summary-repo";
 import { fetchSessionsForDate } from "@/lib/session-queries";

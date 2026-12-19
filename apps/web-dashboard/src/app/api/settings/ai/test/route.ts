@@ -7,6 +7,7 @@
 import type { AiSettingsInput } from "@nocoo/next-ai";
 import { createAiModel, resolveAiConfig } from "@nocoo/next-ai/server";
 import { generateText } from "ai";
+
 import { jsonError, jsonOk, requireSession } from "@/lib/api-helpers";
 import { settingsRepo } from "@/lib/settings-repo";
 

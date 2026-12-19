@@ -36,6 +36,7 @@ import type * as React from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type CalendarDay, DayButton } from "react-day-picker";
 import Markdown from "react-markdown";
+
 import type { AiAnalysisResult } from "@/app/api/daily/[date]/analyze/route";
 import { Calendar as CalendarPicker } from "@/components/calendar";
 import { GanttChart } from "@/components/daily/gantt-chart";

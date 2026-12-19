@@ -2,7 +2,8 @@
  * Unit tests for the Gantt chart data transformation functions.
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { buildGanttData, formatTime } from "@/components/daily/gantt-chart";
 import type { AppSummary, SessionForChart } from "@/services/daily-stats";
 

@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+
 import { visit } from "./navigation";
 
 const shellSelector = "#main-content, [data-basalt-header], [data-basalt-island]";

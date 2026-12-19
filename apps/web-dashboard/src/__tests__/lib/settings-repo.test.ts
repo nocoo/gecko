@@ -2,8 +2,10 @@
  * Tests for settings-repo.ts — key-value CRUD via D1 REST API.
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { settingsRepo } from "@/lib/settings-repo";
+
 import { mockD1 } from "../test-env";
 
 // ---------------------------------------------------------------------------

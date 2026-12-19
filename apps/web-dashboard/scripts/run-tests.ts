@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { mkdirSync, mkdtempSync, openSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
 import { resolve } from "node:path";
+
 import { applyMigrations, executeLocalSql, markerSql, seedSql, TEST_API_KEY } from "./seed-test-db";
 import { createTestJwtIssuer, startJwksServer } from "./test-jwt";
 import { isRemoteFallback, testStateRoot, verifyTestBindings } from "./verify-test-bindings";
@@ -140,11 +141,18 @@ export async function runLane(tier: "l2" | "l3"): Promise<number> {
       headers: readyHeaders,
     });
 
-    const testArgs =
+    const test =
       tier === "l2"
-        ? ["node_modules/vitest/vitest.mjs", "run", "--config", "vitest.l2.config.ts"]
-        : ["node_modules/@playwright/test/cli.js", "test"];
-    const test = spawn("node", testArgs, { cwd: root, env, stdio: "inherit" });
+        ? spawn("bun", ["test", "--config=bunfig.l2.toml", "--timeout=60000"], {
+            cwd: root,
+            env,
+            stdio: "inherit",
+          })
+        : spawn("node", ["node_modules/@playwright/test/cli.js", "test"], {
+            cwd: root,
+            env,
+            stdio: "inherit",
+          });
     const code = await new Promise<number>((resolveCode) => {
       test.on("exit", (exitCode) => resolveCode(exitCode ?? 1));
     });

@@ -5,7 +5,8 @@
  * bun:test vi.fn() for the `ai` module's generateText.
  */
 
-import { describe, expect, test, vi } from "vitest";
+import { describe, expect, test, vi } from "bun:test";
+
 import { dailySummaryRepo } from "@/lib/daily-summary-repo";
 import {
   type AppContext,
@@ -20,6 +21,7 @@ import {
   runAnalysis,
 } from "@/services/analyze-core";
 import { computeDailyStats } from "@/services/daily-stats";
+
 import { mockD1 } from "../test-env";
 
 // ---------------------------------------------------------------------------

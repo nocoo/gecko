@@ -5,9 +5,10 @@ Docs: [README](README.md) · [English](docs/README.en.md) · [Docs](docs/README.
 
 ## Commands & Pitfalls
 
-- Install both graphs (`bun install --frozen-lockfile` + `bun install --cwd apps/web-dashboard --frozen-lockfile`); only root restores `.husky/`.
+- Install both graphs (`bun install --frozen-lockfile` + `bun install --cwd apps/web-dashboard --frozen-lockfile`); activate hooks once via `git config core.hooksPath .githooks`.
 - Dev: `bun run dev` (`https://gecko.dev.hexly.ai` -> `127.0.0.1:7018`); env templates in `apps/web-dashboard/{.env.example,.dev.vars.example}`.
-- Tests: `bun run test:l1` (L1), `bun run test:l2` (L3 `:17018`), `bun run test:l3` (L4 Playwright `:27018`), `bun run gate:l1-selftest` (hook probe).
+- Check: `bun run check` (`bun fmt --check --no-script` + `bun lint --no-script --max-warnings=0` + `cf workers types && vinext typegen && bun check --no-script` + `-p tsconfig.tools.json`); auto-fix via `bun run format:write` / `bun run lint:fix`.
+- Tests: `bun run test:l1` (L1 `bun test` + LCOV), `bun run test:l2` (L3 `:17018`, `bunfig.l2.toml`), `bun run test:l3` (L4 Playwright `:27018`), `bun run gate:l1-selftest` (hook probe).
 - Build & security: `bun run --cwd apps/web-dashboard build` (B1); `bun run --cwd apps/web-dashboard gate:security` (`gitleaks` + `osv-scanner`).
 - Native (Xcode + SwiftLint; `DEVELOPER_DIR` if CLT active): `(cd apps/mac-client && swiftlint --strict)` and `xcodebuild test -scheme Gecko`.
 - Resolve Swift deps with `-scmProvider system`; keep `:7018` idle before `test:l2`/`test:l3` (vinext dev lock) without killing a user's server.
@@ -33,8 +34,9 @@ Follows `system1-quality` ([quality-slots.yml](.github/workflows/quality-slots.y
 
 - `L2 Runtime` and `P1 Package`: `N/A` (Worker/app); native Release/DMG (`scripts/build-dmg.sh`) is `manual`.
 - `planned`: native test/coverage CI (SwiftLint in CI; local floors 26% lines/38% fns), GRDB audit, exhaustive L3 matrix, native E2E, pre-push ref scoping.
-- Web `L1 Unit`: >=90% stmts/fns/lines, >=85% branches (`vitest.config.ts`: `src/**` + `worker-entry.ts`; views/pages/hooks/scripts excluded).
-- Hooks (`.husky/`, 8-min timeout) stay check-only: `pre-commit` (`scripts/pre-commit.py`) runs web + fail-closed native; `pre-push` runs `test:l2` + security.
+- Web `L1 Unit`: Bun 1.5 `bun test` + aggregate LCOV gate (`base-ci` `bun-test` `lcov_gate.ts`, >=90% lines/fns, 0 unimported files across `src/app/api/**/*.ts`, `src/lib/**/*.ts`, `src/services/**/*.ts`, `worker-entry.ts`; `bunfig.toml` mirrors exclusions for views/pages/hooks/scripts/palette/chart-config/prompt-defaults). Bun 1.5 LCOV lacks `BRF/BRH` branch records.
+- Lint gaps vs Biome: `bun lint` has no `css/*` rules (e.g. `noDescendingSpecificity`, `noDuplicateProperties` on `src/app/globals.css`), no `performance/noDelete` equivalent, and no `security/noSecrets` (covered by G1 `gitleaks`).
+- Hooks (`.githooks/`, zero-dep, 8-min timeout) stay check-only: `pre-commit` runs staged `bun fmt --check --no-script` + `bun lint --no-script --max-warnings=0`, staged `scripts/pre-commit.py` (web + fail-closed native), and `gitleaks git --staged --no-banner --redact`; `pre-push` runs `test:l2` + security.
 
 ## Resources & Isolation
 

@@ -1,7 +1,9 @@
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { gunzipSync } from "node:zlib";
-import { afterAll, beforeAll, describe, expect, test } from "vitest";
+
 import type { BackupEnvelope } from "@/lib/backy";
+
 import { humanApi, jsonBody } from "./harness";
 
 const MOCK_BACKY_PORT = 10799;

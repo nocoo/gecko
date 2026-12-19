@@ -7,6 +7,7 @@
  */
 
 import { gunzipSync, gzipSync } from "node:zlib";
+
 import { APP_VERSION } from "@/lib/version";
 
 // ---------------------------------------------------------------------------

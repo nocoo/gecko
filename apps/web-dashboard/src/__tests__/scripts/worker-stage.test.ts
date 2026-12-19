@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import {
   COMPATIBILITY_DATE,
   CRON_SCHEDULE,
@@ -6,10 +7,10 @@ import {
   databaseName,
   deployStage,
   inspectGeneratedWorkerConfig,
+  parseDeployStage,
   PRODUCTION_DB_ID,
   PRODUCTION_DOMAIN,
   PRODUCTION_WORKER,
-  parseDeployStage,
   productionDomains,
   productionTriggers,
   resourceEnv,

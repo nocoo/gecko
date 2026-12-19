@@ -2,7 +2,8 @@
  * Tests for /api/backy/config and /api/backy/test route handlers.
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { humanRequest, mockD1, mockExternalFetch } from "../test-env";
 
 function mockD1WithExternal(

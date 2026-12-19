@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { getEnv, setTestEnv, textBinding } from "../../lib/runtime-env";
 import { APP_VERSION } from "../../lib/version";
 

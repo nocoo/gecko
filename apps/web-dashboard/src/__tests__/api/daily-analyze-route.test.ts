@@ -7,7 +7,8 @@
  * daily-analyze.test.ts.
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { humanRequest, mockD1 } from "../test-env";
 
 // ---------------------------------------------------------------------------

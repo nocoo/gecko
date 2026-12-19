@@ -17,6 +17,7 @@ import {
   X,
 } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useRef, useState } from "react";
+
 import { CHART_COLORS } from "@/lib/palette";
 
 // ---------------------------------------------------------------------------

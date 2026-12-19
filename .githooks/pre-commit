@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+if git diff --cached --name-only --diff-filter=ACMR | grep -q '^apps/web-dashboard/'; then
+  (
+    cd apps/web-dashboard
+    bun fmt --check --staged --no-script
+    bun lint --staged --no-script --max-warnings=0
+  )
+fi
+
+python3 -c 'import subprocess; exec(subprocess.check_output(["git", "show", ":scripts/pre-commit.py"]))'
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --staged --no-banner --redact
+fi

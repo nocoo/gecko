@@ -2,8 +2,10 @@
  * Tests for backy-repo.ts — backy config CRUD via D1 settings table.
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { backyRepo } from "@/lib/backy-repo";
+
 import { mockD1 } from "../test-env";
 
 // ---------------------------------------------------------------------------

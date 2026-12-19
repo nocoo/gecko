@@ -165,7 +165,7 @@ def expect_reject(repo: Path) -> str:
             try:
                 snapshot = gate.materialize_snapshot(repo, temporary)
                 gate.web_checks(repo, snapshot, output)
-            except (RuntimeError, subprocess.CalledProcessError, OSError, ValueError, KeyError):
+            except (RuntimeError, subprocess.CalledProcessError, OSError, ValueError, KeyError, gate.ET.ParseError):
                 return "reject"
         return "accept"
 
@@ -184,10 +184,10 @@ def run_web_timing(repo: Path) -> dict[str, float]:
     return timings
 
 
-def read_coverage_from_vitest() -> dict[str, float]:
+def read_coverage_from_bun() -> dict[str, float]:
     web = ROOT / "apps" / "web-dashboard"
     proc = subprocess.run(
-        ["bun", "run", "test:coverage", "--allowOnly=false", "--silent", "--reporter=dot"],
+        ["bun", "run", "test:coverage", "--dots"],
         cwd=web,
         text=True,
         capture_output=True,
@@ -195,22 +195,24 @@ def read_coverage_from_vitest() -> dict[str, float]:
     )
     if proc.returncode != 0:
         raise RuntimeError("Could not collect web coverage for summary")
-    metrics: dict[str, float] = {}
-    for line in proc.stdout.splitlines():
-        table_match = re.match(
-            r"^\s*All files\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)\s*\|\s*([\d.]+)\s*\|",
-            line,
-        )
-        if table_match:
-            metrics["statements"] = float(table_match.group(1))
-            metrics["branches"] = float(table_match.group(2))
-            metrics["functions"] = float(table_match.group(3))
-            metrics["lines"] = float(table_match.group(4))
-            break
-        match = re.match(r"\s*(Statements|Branches|Functions|Lines)\s*:\s*([\d.]+)%", line)
-        if match:
-            metrics[match.group(1).lower()] = float(match.group(2))
-    return metrics
+    lcov = web / "coverage" / "lcov.info"
+    if not lcov.is_file():
+        return {}
+    lf = lh = fnf = fnh = 0
+    for raw in lcov.read_text().splitlines():
+        line = raw.strip()
+        if line.startswith("LF:"):
+            lf += int(line[3:] or 0)
+        elif line.startswith("LH:"):
+            lh += int(line[3:] or 0)
+        elif line.startswith("FNF:"):
+            fnf += int(line[4:] or 0)
+        elif line.startswith("FNH:"):
+            fnh += int(line[4:] or 0)
+    return {
+        "lines": round(100 * lh / lf, 2) if lf else 0.0,
+        "functions": round(100 * fnh / fnf, 2) if fnf else 0.0,
+    }
 
 
 def missing_tool_probe(fixture: Path) -> dict[str, object]:
@@ -320,17 +322,24 @@ def main() -> int:
                 lambda r: stage(
                     r,
                     "apps/web-dashboard/src/__tests__/l1-probe-fail.test.ts",
-                    'import { expect, test } from "vitest";\ntest("l1 probe fail", () => { expect(1).toBe(2); });\n',
+                    'import { expect, test } from "bun:test";\ntest("l1 probe fail", () => {\n  expect(1).toBe(2);\n});\n',
                 ),
             ),
             (
                 "coverage_shortfall",
-                lambda r: stage(
-                    r,
-                    "apps/web-dashboard/vitest.config.ts",
-                    (r / "apps/web-dashboard/vitest.config.ts").read_text().replace(
-                        "statements: 90",
-                        "statements: 100",
+                lambda r: (
+                    stage(
+                        r,
+                        "apps/web-dashboard/src/lib/l1-probe-uncovered.ts",
+                        "".join(
+                            f"export function uncov{i}(x: number): number {{\n  return x + {i};\n}}\n"
+                            for i in range(400)
+                        ),
+                    ),
+                    stage(
+                        r,
+                        "apps/web-dashboard/src/__tests__/l1-probe-cov.test.ts",
+                        'import { expect, test } from "bun:test";\nimport { uncov0 } from "@/lib/l1-probe-uncovered";\ntest("l1 probe cov", () => {\n  expect(uncov0(1)).toBe(1);\n});\n',
                     ),
                 ),
             ),
@@ -347,7 +356,7 @@ def main() -> int:
                 lambda r: stage(
                     r,
                     "apps/web-dashboard/src/__tests__/l1-probe-warn.test.ts",
-                    'const unused = 1;\nexport {};\n',
+                    "const unused = 1;\nexport {};\n",
                 ),
             ),
             (
@@ -363,7 +372,7 @@ def main() -> int:
                 lambda r: stage(
                     r,
                     "apps/web-dashboard/src/__tests__/l1-probe-only.test.ts",
-                    'import { expect, it } from "vitest";\nit.only("focused", () => { expect(1).toBe(1); });\n',
+                    'import { expect, it } from "bun:test";\nit.only("focused", () => {\n  expect(1).toBe(1);\n});\n',
                 ),
             ),
             (
@@ -371,7 +380,7 @@ def main() -> int:
                 lambda r: stage(
                     r,
                     "apps/web-dashboard/src/__tests__/l1-probe-skip.test.ts",
-                    'import { test } from "vitest";\ntest.skip("skipped", () => {});\n',
+                    'import { test } from "bun:test";\ntest.skip("skipped", () => {});\n',
                 ),
             ),
             (
@@ -398,7 +407,7 @@ def main() -> int:
                     repo_queue.put(worker_repo)
 
             with concurrent.futures.ThreadPoolExecutor(max_workers=pool_size + 1) as executor:
-                cov_future = executor.submit(read_coverage_from_vitest)
+                cov_future = executor.submit(read_coverage_from_bun)
                 probe_futures = [
                     executor.submit(run_negative, name, mutate)
                     for name, mutate in negative_specs
@@ -413,12 +422,12 @@ def main() -> int:
         summary.add(timeout_probe)
 
     with tempfile.TemporaryDirectory() as directory:
-        path = Path(directory) / "tests.json"
-        path.write_text("not-json")
+        path = Path(directory) / "tests.xml"
+        path.write_text("not-xml")
         try:
             gate.check_tests(path)
             summary.add(ProbeResult("malformed_test_report", "reject", "accept"))
-        except ValueError:
+        except (ValueError, gate.ET.ParseError):
             summary.add(ProbeResult("malformed_test_report", "reject", "reject"))
 
     if sys.platform == "darwin" and all(shutil.which(t) for t in gate.NATIVE_TOOLS):

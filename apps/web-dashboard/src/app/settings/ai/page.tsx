@@ -2,6 +2,7 @@
 
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { Separator } from "@nocoo/basalt/components/separator";
+
 import { AiSettingsSection, PromptTemplateSection } from "@/components/ai-settings";
 
 export default function AiSettingsPage() {

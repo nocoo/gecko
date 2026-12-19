@@ -4,7 +4,8 @@
  * TDD: tests written first, implementation follows.
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import {
   computeDailyStats,
   computeScores,

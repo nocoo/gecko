@@ -1,6 +1,7 @@
+import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, test } from "vitest";
+
 import { APP_VERSION } from "@/lib/version";
 
 const pkg = JSON.parse(readFileSync(resolve(__dirname, "../../package.json"), "utf8")) as {

@@ -2,6 +2,7 @@
 // Called from GET /api/categories when a user has zero categories.
 
 import { randomUUID } from "node:crypto";
+
 import { execute, query } from "@/lib/d1";
 import { BUNDLE_ID_MAPPINGS, DEFAULT_CATEGORIES } from "@/lib/default-categories";
 

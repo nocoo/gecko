@@ -2,7 +2,8 @@
  * Tests for /api/backy/pull-key — Pull key management endpoints.
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { humanRequest, mockD1BySql } from "../test-env";
 
 function writeReq(method: "POST" | "DELETE"): Request {

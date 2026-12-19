@@ -2,7 +2,7 @@
  * Shared recharts configuration — axis, tooltip, bar radius, responsive container.
  */
 
-import { chartAxis, CHART_COLORS as PALETTE_COLORS } from "./palette";
+import { CHART_COLORS as PALETTE_COLORS, chartAxis } from "./palette";
 
 export { getChartColor } from "@nocoo/basalt/components/chart";
 export { PALETTE_COLORS };

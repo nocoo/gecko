@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { formatDateDisplay, getPageBreadcrumbs } from "@/lib/page-navigation";
 
 describe("page breadcrumbs", () => {

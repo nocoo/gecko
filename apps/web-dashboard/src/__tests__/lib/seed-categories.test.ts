@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { BUNDLE_ID_MAPPINGS } from "../../lib/default-categories";
 import { mockD1 } from "../test-env";
 

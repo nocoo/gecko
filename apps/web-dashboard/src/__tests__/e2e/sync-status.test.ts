@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { humanApi, makeSession, syncSessions } from "./harness";
 
 describe("Sync Status E2E", () => {

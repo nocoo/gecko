@@ -2,9 +2,11 @@
  * Tests for backy-export.ts — full data export with pagination.
  */
 
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { BACKUP_SCHEMA_VERSION } from "@/lib/backy";
 import { exportUserData, PAGE_SIZE } from "@/lib/backy-export";
+
 import { mockD1BySql } from "../test-env";
 
 function mockD1Router(handlers: Record<string, (params: unknown[]) => unknown[]>) {

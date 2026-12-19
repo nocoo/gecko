@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { humanRequest, installHumanTestEnv, mockD1 } from "../test-env";
 
 function settingRow(key: string, value: string) {

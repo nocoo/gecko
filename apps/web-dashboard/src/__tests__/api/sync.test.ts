@@ -1,4 +1,5 @@
-import { describe, expect, test } from "vitest";
+import { describe, expect, test } from "bun:test";
+
 import { machineRequest, mockD1 } from "../test-env";
 
 function sampleSession(overrides: Record<string, unknown> = {}) {

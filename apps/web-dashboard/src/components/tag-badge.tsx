@@ -1,6 +1,7 @@
 "use client";
 
 import type { ComponentProps } from "react";
+
 import { useIsDark } from "@/hooks/use-dark";
 import { getHashColor } from "@/lib/hash-color";
 import { cn } from "@/lib/utils";

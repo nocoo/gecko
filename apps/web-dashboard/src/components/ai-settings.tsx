@@ -39,6 +39,7 @@ import {
   type SdkType,
 } from "@nocoo/next-ai";
 import { useCallback, useEffect, useRef, useState } from "react";
+
 import {
   DEFAULT_PROMPT_SECTION_1,
   DEFAULT_PROMPT_SECTION_2,
