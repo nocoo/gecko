@@ -1,6 +1,6 @@
 {
   "name": "gecko",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "private": true,
   "packageManager": "bun@1.5.0",
   "scripts": {

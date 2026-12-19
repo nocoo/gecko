@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.8] - 2026-12-19
+
+### Maintenance
+- migrate web dashboard and Git hooks from Biome/Vitest/Husky/TypeScript to Bun 1.5 (`bun fmt`, `bun lint`, `bun check`, `bun test`, `.githooks/`)
+- bump base-ci pin to v2026.28 and Bun to 1.5.0
+
 ## [2.0.7] - 2026-12-19
 
 ### Security
