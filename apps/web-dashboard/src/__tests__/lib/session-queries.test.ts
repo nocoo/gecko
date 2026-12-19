@@ -28,7 +28,7 @@ const DATE = "2026-02-28";
 // ---------------------------------------------------------------------------
 
 describe("fetchSessionsForDate", () => {
-  test("SQL includes cross-midnight OR clause", async () => {
+  test("SQL uses three disjoint indexed UNION ALL branches for cross-midnight and unbounded sessions", async () => {
     const { calls } = mockD1([[]]);
 
     const { fetchSessionsForDate } = await import("../../lib/session-queries");
@@ -39,13 +39,38 @@ describe("fetchSessionsForDate", () => {
     expect(call0).toBeDefined();
 
     if (!call0) return;
-    // Must have both the normal range clause and the cross-midnight clause
+    expect(call0.sql.match(/UNION ALL/g)).toHaveLength(2);
     expect(call0.sql).toContain("start_time >= ?");
     expect(call0.sql).toContain("start_time < ?");
+    expect(call0.sql).toContain("duration <= ?");
+    expect(call0.sql).toContain("duration > ?");
     expect(call0.sql).toContain("start_time + duration > ?");
+    expect(call0.params).toEqual([
+      "user-1",
+      DAY_START,
+      DAY_END,
+      "user-1",
+      DAY_START - 172800,
+      DAY_START,
+      172800,
+      DAY_START,
+      "user-1",
+      172800,
+      DAY_START,
+      DAY_START,
+    ]);
+  });
 
-    // Verify the params: [userId, dayStart, dayEnd, dayStart, dayStart]
-    expect(call0.params).toEqual(["user-1", DAY_START, DAY_END, DAY_START, DAY_START]);
+  test("hasSessionsForDate checks existence with LIMIT 1", async () => {
+    const { calls } = mockD1([[{ found: 1 }]]);
+    const { hasSessionsForDate } = await import("../../lib/session-queries");
+    expect(await hasSessionsForDate("user-1", DATE, TZ)).toBe(true);
+    expect(calls[0]?.sql).toContain("LIMIT 1");
+    expect(calls[0]?.sql).toContain("duration > 0");
+    expect(calls[0]?.sql.match(/UNION ALL/g)).toHaveLength(2);
+
+    mockD1([[]]);
+    expect(await hasSessionsForDate("user-1", DATE, TZ)).toBe(false);
   });
 
   test("returns normal sessions without clipping", async () => {

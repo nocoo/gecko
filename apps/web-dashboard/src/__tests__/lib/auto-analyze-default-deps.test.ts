@@ -28,7 +28,7 @@ vi.mock("@/lib/daily-summary-repo", () => ({
 }));
 
 vi.mock("@/lib/session-queries", () => ({
-  fetchSessionsForDate: vi.fn(async () => [{} as unknown]),
+  hasSessionsForDate: vi.fn(async () => true),
 }));
 
 vi.mock("@/lib/api-helpers", () => ({

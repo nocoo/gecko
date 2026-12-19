@@ -1,7 +1,7 @@
 import { identityTag } from "@/lib/access";
 import { getUserTimezone } from "@/lib/api-helpers";
 import { dailySummaryRepo } from "@/lib/daily-summary-repo";
-import { fetchSessionsForDate } from "@/lib/session-queries";
+import { hasSessionsForDate } from "@/lib/session-queries";
 import { settingsRepo } from "@/lib/settings-repo";
 import { todayInTz, yesterdayInTz } from "@/lib/timezone";
 import { type AnalysisOutcome, runAnalysis } from "@/services/analyze-core";
@@ -179,10 +179,7 @@ function createDefaultDeps(): AutoAnalyzeDeps {
       const row = await dailySummaryRepo.findByUserAndDate(userId, date);
       return row?.ai_result_json != null;
     },
-    hasSessions: async (userId, date, tz) => {
-      const rows = await fetchSessionsForDate(userId, date, tz);
-      return rows.length > 0;
-    },
+    hasSessions: (userId, date, tz) => hasSessionsForDate(userId, date, tz),
     claimForAnalysis: (userId, date) => dailySummaryRepo.claimForAnalysis(userId, date),
     releaseAnalysisClaim: (userId, date, token) =>
       dailySummaryRepo.releaseAnalysisClaim(userId, date, token),

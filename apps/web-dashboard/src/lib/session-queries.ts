@@ -8,17 +8,17 @@ import { query } from "@/lib/d1";
 import { getDateBoundsEpoch } from "@/lib/timezone";
 import type { SessionRow } from "@/services/daily-stats";
 
+const LONG_SESSION_WINDOW_SECONDS = 172800;
+
 /**
  * Fetch sessions for a specific date from D1, using the user's timezone for day boundaries.
  *
- * Includes two kinds of sessions:
- * 1. Sessions that START within the day: `start_time >= dayStart AND start_time < dayEnd`
- * 2. Cross-midnight sessions that started before the day but extend into it:
- *    `start_time < dayStart AND start_time + duration > dayStart`
+ * Splits the day-window predicate into three disjoint indexed UNION ALL branches:
+ * 1. Sessions starting within `[dayStart, dayEnd)` (idx_sessions_user_time)
+ * 2. Cross-midnight sessions with duration <= 48h starting within `[dayStart - 48h, dayStart)` (idx_sessions_user_time)
+ * 3. Unbounded long sessions with duration > 48h starting before `dayStart` (partial idx_sessions_user_long)
  *
- * Cross-midnight sessions are clipped: their start_time is moved to dayStart
- * and duration is shortened to only the portion within [dayStart, dayEnd).
- * Sessions extending past dayEnd are similarly clipped on the right.
+ * Cross-midnight sessions are clipped to [dayStart, dayEnd).
  */
 export async function fetchSessionsForDate(
   userId: string,
@@ -26,18 +26,44 @@ export async function fetchSessionsForDate(
   tz: string,
 ): Promise<SessionRow[]> {
   const { start: dayStart, end: dayEnd } = getDateBoundsEpoch(date, tz);
+  const windowStart = dayStart - LONG_SESSION_WINDOW_SECONDS;
 
   const rows = await query<SessionRow>(
     `SELECT id, app_name, bundle_id, window_title, url, start_time, duration
      FROM focus_sessions
      WHERE user_id = ?
-       AND (
-         (start_time >= ? AND start_time < ?)
-         OR
-         (start_time < ? AND start_time + duration > ?)
-       )
+       AND start_time >= ?
+       AND start_time < ?
+     UNION ALL
+     SELECT id, app_name, bundle_id, window_title, url, start_time, duration
+     FROM focus_sessions
+     WHERE user_id = ?
+       AND start_time >= ?
+       AND start_time < ?
+       AND duration <= ?
+       AND start_time + duration > ?
+     UNION ALL
+     SELECT id, app_name, bundle_id, window_title, url, start_time, duration
+     FROM focus_sessions
+     WHERE user_id = ?
+       AND duration > ?
+       AND start_time < ?
+       AND start_time + duration > ?
      ORDER BY start_time ASC`,
-    [userId, dayStart, dayEnd, dayStart, dayStart],
+    [
+      userId,
+      dayStart,
+      dayEnd,
+      userId,
+      windowStart,
+      dayStart,
+      LONG_SESSION_WINDOW_SECONDS,
+      dayStart,
+      userId,
+      LONG_SESSION_WINDOW_SECONDS,
+      dayStart,
+      dayStart,
+    ],
   );
 
   // Clip sessions to [dayStart, dayEnd) boundaries
@@ -55,4 +81,52 @@ export async function fetchSessionsForDate(
       return { ...row, start_time: clippedStart, duration: clippedDuration };
     })
     .filter((row) => row.duration > 0);
+}
+
+/** Check whether at least one positive-duration session overlaps `[dayStart, dayEnd)`. */
+export async function hasSessionsForDate(
+  userId: string,
+  date: string,
+  tz: string,
+): Promise<boolean> {
+  const { start: dayStart, end: dayEnd } = getDateBoundsEpoch(date, tz);
+  const windowStart = dayStart - LONG_SESSION_WINDOW_SECONDS;
+
+  const rows = await query<{ found: number }>(
+    `SELECT 1 AS found FROM (
+       SELECT 1 FROM focus_sessions
+       WHERE user_id = ?
+         AND start_time >= ?
+         AND start_time < ?
+         AND duration > 0
+       UNION ALL
+       SELECT 1 FROM focus_sessions
+       WHERE user_id = ?
+         AND start_time >= ?
+         AND start_time < ?
+         AND duration <= ?
+         AND start_time + duration > ?
+       UNION ALL
+       SELECT 1 FROM focus_sessions
+       WHERE user_id = ?
+         AND duration > ?
+         AND start_time < ?
+         AND start_time + duration > ?
+     ) LIMIT 1`,
+    [
+      userId,
+      dayStart,
+      dayEnd,
+      userId,
+      windowStart,
+      dayStart,
+      LONG_SESSION_WINDOW_SECONDS,
+      dayStart,
+      userId,
+      LONG_SESSION_WINDOW_SECONDS,
+      dayStart,
+      dayStart,
+    ],
+  );
+  return rows.length > 0;
 }
