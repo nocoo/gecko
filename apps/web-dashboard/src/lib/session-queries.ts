@@ -16,7 +16,8 @@ const LONG_SESSION_WINDOW_SECONDS = 172800;
  * Splits the day-window predicate into three disjoint indexed UNION ALL branches:
  * 1. Sessions starting within `[dayStart, dayEnd)` (idx_sessions_user_time)
  * 2. Cross-midnight sessions with duration <= 48h starting within `[dayStart - 48h, dayStart)` (idx_sessions_user_time)
- * 3. Unbounded long sessions with duration > 48h starting before `dayStart` (partial idx_sessions_user_long)
+ * 3. Unbounded long sessions with duration > 48h starting before `dayStart` (partial idx_sessions_user_long;
+ *    keep `172800` as a SQL literal because bound `?` fails partial-index matching in D1)
  *
  * Cross-midnight sessions are clipped to [dayStart, dayEnd).
  */
@@ -46,7 +47,7 @@ export async function fetchSessionsForDate(
      SELECT id, app_name, bundle_id, window_title, url, start_time, duration
      FROM focus_sessions
      WHERE user_id = ?
-       AND duration > ?
+       AND duration > 172800
        AND start_time < ?
        AND start_time + duration > ?
      ORDER BY start_time ASC`,
@@ -60,7 +61,6 @@ export async function fetchSessionsForDate(
       LONG_SESSION_WINDOW_SECONDS,
       dayStart,
       userId,
-      LONG_SESSION_WINDOW_SECONDS,
       dayStart,
       dayStart,
     ],
@@ -109,7 +109,7 @@ export async function hasSessionsForDate(
        UNION ALL
        SELECT 1 FROM focus_sessions
        WHERE user_id = ?
-         AND duration > ?
+         AND duration > 172800
          AND start_time < ?
          AND start_time + duration > ?
      ) LIMIT 1`,
@@ -123,7 +123,6 @@ export async function hasSessionsForDate(
       LONG_SESSION_WINDOW_SECONDS,
       dayStart,
       userId,
-      LONG_SESSION_WINDOW_SECONDS,
       dayStart,
       dayStart,
     ],

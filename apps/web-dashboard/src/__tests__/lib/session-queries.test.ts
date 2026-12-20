@@ -43,7 +43,8 @@ describe("fetchSessionsForDate", () => {
     expect(call0.sql).toContain("start_time >= ?");
     expect(call0.sql).toContain("start_time < ?");
     expect(call0.sql).toContain("duration <= ?");
-    expect(call0.sql).toContain("duration > ?");
+    expect(call0.sql).toContain("AND duration > 172800");
+    expect(call0.sql).not.toContain("AND duration > ?");
     expect(call0.sql).toContain("start_time + duration > ?");
     expect(call0.params).toEqual([
       "user-1",
@@ -55,7 +56,6 @@ describe("fetchSessionsForDate", () => {
       172800,
       DAY_START,
       "user-1",
-      172800,
       DAY_START,
       DAY_START,
     ]);
@@ -67,6 +67,8 @@ describe("fetchSessionsForDate", () => {
     expect(await hasSessionsForDate("user-1", DATE, TZ)).toBe(true);
     expect(calls[0]?.sql).toContain("LIMIT 1");
     expect(calls[0]?.sql).toContain("duration > 0");
+    expect(calls[0]?.sql).toContain("AND duration > 172800");
+    expect(calls[0]?.sql).not.toContain("AND duration > ?");
     expect(calls[0]?.sql.match(/UNION ALL/g)).toHaveLength(2);
 
     mockD1([[]]);

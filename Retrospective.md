@@ -1,5 +1,11 @@
 # Retrospective
 
+## 2026-12-20 — bound `?` parameter defeated `idx_sessions_user_long` partial index
+
+After shipping `0010_sessions_long_index.sql` (`WHERE duration > 172800`), `fetchSessionsForDate` and `hasSessionsForDate` still wrote `AND duration > ?` with `172800` bound as a parameter. Production D1 could not prove the bound placeholder satisfied the partial index predicate and fell back to `idx_sessions_user_time (user_id=? AND start_time<?)`, scanning 162,736 rows (389.3ms). The original verification missed it because `cf d1 query --params` failed with `[7500]` and literals were substituted into `EXPLAIN QUERY PLAN`.
+
+Prevention: keep partial-index predicate constants as SQL literals matching the index DDL, and run `EXPLAIN QUERY PLAN` against D1 using `--body '{"sql":"...","params":[...]}'` with the exact runtime SQL and bound placeholders.
+
 ## 2026-11-18 — release script committed and tagged before a protected push failed
 
 `bun run release` was started after the basalt 3.5 rebase without first checking the `main` branch ruleset. The script bumped versions, generated the changelog, committed `chore: release v2.0.6`, and created a local tag before `git push`. GitHub's active "main quality gate" ruleset requires `quality / Z1: Gate` to be successful on the pushed commit, so the new commit was declined. Nothing reached `origin`, and the GitHub Release and DMG steps did not run. The local tag was deleted; the local release commit was kept.
