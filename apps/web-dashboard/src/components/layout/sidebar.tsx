@@ -7,20 +7,12 @@ import {
   SidebarFooter,
   SidebarGroup,
   SidebarHeader,
-  SidebarIconItem,
   SidebarItem,
   SidebarNav,
-  SidebarProvider,
   SidebarToggle,
   SidebarUser,
-  useSidebar,
 } from "@nocoo/basalt/components/sidebar";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@nocoo/basalt/components/tooltip";
+import { TooltipProvider } from "@nocoo/basalt/components/tooltip";
 import {
   AppWindow,
   Bot,
@@ -35,14 +27,12 @@ import {
 } from "@nocoo/basalt/icons";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { type ReactNode, useCallback, useState } from "react";
 
 import { useMe } from "@/hooks/use-me";
 import { APP_VERSION } from "@/lib/version";
 
 const ACCESS_LOGOUT_URL = "/cdn-cgi/access/logout";
-const SIDEBAR_COLLAPSED_KEY = "gecko:sidebar-collapsed";
-type SidebarCollapsedPreference = "false" | "true";
+export const SIDEBAR_COLLAPSED_KEY = "gecko:sidebar-collapsed";
 
 type IconComponent = React.ComponentType<React.SVGProps<SVGSVGElement> & { strokeWidth?: number }>;
 
@@ -90,7 +80,12 @@ const navGroups: NavGroup[] = [
     label: "Settings",
     defaultOpen: true,
     items: [
-      { href: "/settings", label: "General", icon: SlidersHorizontal, exact: true },
+      {
+        href: "/settings",
+        label: "General",
+        icon: SlidersHorizontal,
+        exact: true,
+      },
       { href: "/settings/ai", label: "AI Settings", icon: Bot },
     ],
   },
@@ -101,44 +96,6 @@ const allNavItems = navGroups.flatMap((g) => g.items);
 function isActive(pathname: string, href: string, exact?: boolean): boolean {
   if (href === "/" || exact) return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
-}
-
-function usePersistedSidebarCollapsed(
-  key: string,
-  defaultValue: SidebarCollapsedPreference,
-): [SidebarCollapsedPreference, (value: SidebarCollapsedPreference) => void] {
-  const [stored, setStored] = useState<SidebarCollapsedPreference>(() => {
-    if (typeof window === "undefined") return defaultValue;
-    const value = localStorage.getItem(key);
-    return value === "true" || value === "false" ? value : defaultValue;
-  });
-
-  const setValue = useCallback(
-    (next: SidebarCollapsedPreference) => {
-      setStored(next);
-      localStorage.setItem(key, next);
-    },
-    [key],
-  );
-
-  return [stored, setValue];
-}
-
-export function PersistedSidebarProvider({ children }: { children: ReactNode }) {
-  const [stored, setStored] = usePersistedSidebarCollapsed(SIDEBAR_COLLAPSED_KEY, "false");
-  const collapsed = stored === "true";
-  const onCollapsedChange = useCallback(
-    (next: boolean) => {
-      setStored(next ? "true" : "false");
-    },
-    [setStored],
-  );
-
-  return (
-    <SidebarProvider collapsed={collapsed} onCollapsedChange={onCollapsedChange} defaultWidth={260}>
-      {children}
-    </SidebarProvider>
-  );
 }
 
 interface SidebarProps {
@@ -158,8 +115,6 @@ function GeckoSidebarBody({
   onDismiss?: () => void;
 }) {
   const pathname = usePathname();
-  const { collapsed, peek, peeking } = useSidebar();
-  const railCollapsed = collapsed && !(peek && peeking);
   const { user } = useMe();
   const userName = user?.name ?? "User";
   const userEmail = user?.email ?? "";
@@ -192,51 +147,28 @@ function GeckoSidebarBody({
         />
       </SidebarHeader>
       <SidebarNav aria-label="Main navigation">
-        {railCollapsed
-          ? allNavItems.map((item) => {
+        {navGroups.map((group) => (
+          <SidebarGroup
+            key={group.label}
+            label={group.label}
+            defaultOpen={group.defaultOpen ?? true}
+          >
+            {group.items.map((item) => {
               const Icon = item.icon;
               const active = isActive(pathname, item.href, item.exact);
               return (
-                <Tooltip key={item.href} delayDuration={0}>
-                  <TooltipTrigger asChild>
-                    <SidebarIconItem
-                      href={item.href}
-                      active={active}
-                      aria-label={item.label}
-                      onClick={onNavigate}
-                    >
-                      <Icon strokeWidth={1.5} aria-hidden="true" />
-                    </SidebarIconItem>
-                  </TooltipTrigger>
-                  <TooltipContent side="right" sideOffset={8}>
-                    {item.label}
-                  </TooltipContent>
-                </Tooltip>
+                <SidebarItem
+                  key={item.href}
+                  icon={<Icon strokeWidth={1.5} aria-hidden="true" />}
+                  label={item.label}
+                  href={item.href}
+                  active={active}
+                  onClick={onNavigate}
+                />
               );
-            })
-          : navGroups.map((group) => (
-              <SidebarGroup
-                key={group.label}
-                label={group.label}
-                defaultOpen={group.defaultOpen ?? true}
-              >
-                {group.items.map((item) => {
-                  const Icon = item.icon;
-                  const active = isActive(pathname, item.href, item.exact);
-                  return (
-                    <SidebarItem
-                      key={item.href}
-                      href={item.href}
-                      active={active}
-                      onClick={onNavigate}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden="true" />
-                      <span className="flex-1 truncate text-left">{item.label}</span>
-                    </SidebarItem>
-                  );
-                })}
-              </SidebarGroup>
-            ))}
+            })}
+          </SidebarGroup>
+        ))}
       </SidebarNav>
       <SidebarFooter>
         <SidebarUser

@@ -19,6 +19,6 @@
     "test:e2e:bdd": "bun run test:l3"
   },
   "devDependencies": {
-    "@nocoo/basalt": "^3.6.3"
+    "@nocoo/basalt": "^3.7.0"
   }
 }

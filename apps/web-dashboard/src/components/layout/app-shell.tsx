@@ -6,14 +6,7 @@ import {
   AppShell as BasaltAppShell,
   AppSkipLink,
 } from "@nocoo/basalt/components/app-shell";
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from "@nocoo/basalt/components/sheet";
-import { ContentIsland, SidebarProvider } from "@nocoo/basalt/components/sidebar";
+import { ContentIsland, SidebarDrawer, SidebarProvider } from "@nocoo/basalt/components/sidebar";
 import { TooltipProvider } from "@nocoo/basalt/components/tooltip";
 import { LinkProvider } from "@nocoo/basalt/providers/link";
 import Link from "next/link";
@@ -24,7 +17,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { getPageBreadcrumbs } from "@/lib/page-navigation";
 
 import { MobileNavProvider, useMobileNav } from "./mobile-nav-context";
-import { PersistedSidebarProvider, Sidebar } from "./sidebar";
+import { Sidebar, SIDEBAR_COLLAPSED_KEY } from "./sidebar";
 import { ThemeToggle } from "./theme-toggle";
 
 interface AppShellProps {
@@ -72,40 +65,27 @@ function AppShellInner({ children }: AppShellProps) {
           <AppSkipLink href="#main-content">Skip to content</AppSkipLink>
 
           {!isMobile && (
-            <PersistedSidebarProvider>
+            <SidebarProvider storageKey={SIDEBAR_COLLAPSED_KEY} defaultWidth={260}>
               <Sidebar ariaLabel="Main navigation" />
-            </PersistedSidebarProvider>
+            </SidebarProvider>
           )}
 
           {isMobile && (
-            <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-              <SheetContent
-                id="mobile-navigation-drawer"
-                data-slot="sidebar-drawer"
-                side="left"
-                showCloseButton={false}
-                className="basalt-sidebar-drawer max-h-dvh w-[var(--basalt-size-sidebar-width)] max-w-[var(--basalt-size-sidebar-width)] border-r-0 bg-basalt-background p-0 sm:p-0"
-                onCloseAutoFocus={(event) => {
-                  if (menuButton.current) {
-                    event.preventDefault();
-                    menuButton.current.focus();
-                  }
-                }}
-              >
-                <SheetHeader className="sr-only">
-                  <SheetTitle>Navigation</SheetTitle>
-                  <SheetDescription>Browse Gecko dashboard pages</SheetDescription>
-                </SheetHeader>
-                <SidebarProvider collapsed={false}>
-                  <Sidebar
-                    ariaLabel="Navigation"
-                    variant="mobile"
-                    onNavigate={() => setMobileOpen(false)}
-                    onDismiss={() => setMobileOpen(false)}
-                  />
-                </SidebarProvider>
-              </SheetContent>
-            </Sheet>
+            <SidebarDrawer
+              id="mobile-navigation-drawer"
+              open={mobileOpen}
+              onOpenChange={setMobileOpen}
+              returnFocusRef={menuButton}
+              title="Navigation"
+              description="Browse Gecko dashboard pages"
+            >
+              <Sidebar
+                ariaLabel="Navigation"
+                variant="mobile"
+                onNavigate={() => setMobileOpen(false)}
+                onDismiss={() => setMobileOpen(false)}
+              />
+            </SidebarDrawer>
           )}
 
           <AppMain>
