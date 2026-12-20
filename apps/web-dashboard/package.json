@@ -1,6 +1,6 @@
 {
   "name": "gecko-web",
-  "version": "2.0.8",
+  "version": "2.0.9",
   "description": "Gecko screen time dashboard",
   "type": "module",
   "packageManager": "bun@1.5.0",

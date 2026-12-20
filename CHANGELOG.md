@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.9] - 2026-12-20
+
+### Fixed
+- **d1**: inline `172800` for partial index match (`8ffda29`)
+
+### Performance
+- **d1**: split `focus_sessions` query and limit probe (`9655f58`)
+
+### Maintenance
+- upgrade `@nocoo/basalt` from `^3.6.3` to `^3.7.0`, adopt `SidebarDrawer`, `SidebarProvider` `storageKey`, and structured `SidebarItem`
+- use local bins in s1 pre-command (`89c0fdf`)
+
 ## [2.0.8] - 2026-12-19
 
 ### Maintenance
