@@ -1,8 +1,17 @@
 "use client";
 
+import { Banner } from "@nocoo/basalt/components/banner";
 import { Button } from "@nocoo/basalt/components/button";
+import { Code } from "@nocoo/basalt/components/code";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@nocoo/basalt/components/collapsible";
 import { InputGroup } from "@nocoo/basalt/components/input-group";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
 import {
   ChevronDown,
   Clock,
@@ -158,9 +167,9 @@ export default function SessionsPage() {
       />
 
       {error && (
-        <div className="rounded-lg bg-basalt-destructive/10 px-3 py-2 text-sm text-basalt-destructive">
+        <Banner tone="danger" size="sm">
           {error}
-        </div>
+        </Banner>
       )}
 
       {/* Sessions count */}
@@ -230,91 +239,100 @@ function SessionRow({
   const color = appColor(session.appName);
 
   return (
-    <div className="rounded-2xl bg-basalt-secondary overflow-hidden">
-      {/* Summary row */}
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={expanded}
-        aria-label={`Toggle details for ${session.appName}`}
-        className="w-full flex items-center gap-3 p-3 text-left hover:bg-basalt-accent/50 transition-colors"
-      >
-        {/* App color dot */}
-        <span className="size-3 rounded-full shrink-0" style={{ backgroundColor: color }} />
+    <Collapsible open={expanded} onOpenChange={() => onToggle()}>
+      <LayerCard>
+        {/* Summary row */}
+        <LayerCard.Header asChild>
+          <CollapsibleTrigger
+            aria-label={`Toggle details for ${session.appName}`}
+            className="hover:bg-basalt-hover transition-colors [&>span:first-child]:flex-1"
+          >
+            <span className="flex min-w-0 flex-1 items-center gap-3">
+              {/* App color dot */}
+              <span
+                className="size-3 rounded-basalt-full shrink-0"
+                style={{ backgroundColor: color }}
+              />
 
-        {/* App name + window title */}
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium">{session.appName}</span>
-            {session.isFullScreen && <Maximize className="size-3 text-basalt-muted-foreground" />}
-            {session.isMinimized && <Minimize className="size-3 text-basalt-muted-foreground" />}
-          </div>
-          <p className="text-xs text-basalt-muted-foreground truncate">{session.windowTitle}</p>
-        </div>
+              {/* App name + window title */}
+              <span className="flex-1 min-w-0">
+                <span className="flex items-center gap-2">
+                  <span className="text-sm font-medium">{session.appName}</span>
+                  {session.isFullScreen && (
+                    <Maximize className="size-3 text-basalt-muted-foreground" />
+                  )}
+                  {session.isMinimized && (
+                    <Minimize className="size-3 text-basalt-muted-foreground" />
+                  )}
+                </span>
+                <span className="block text-xs text-basalt-muted-foreground truncate">
+                  {session.windowTitle}
+                </span>
+              </span>
 
-        {/* Duration */}
-        <div className="text-right shrink-0">
-          <p className="text-sm font-medium">{formatDuration(session.duration)}</p>
-          <p className="text-xs text-basalt-muted-foreground">{formatTime(startDate)}</p>
-        </div>
+              {/* Duration */}
+              <span className="text-right shrink-0 tabular-nums">
+                <span className="block text-sm font-medium">
+                  {formatDuration(session.duration)}
+                </span>
+                <span className="block text-xs text-basalt-muted-foreground">
+                  {formatTime(startDate)}
+                </span>
+              </span>
+            </span>
+          </CollapsibleTrigger>
+        </LayerCard.Header>
 
-        {/* Expand arrow */}
-        <ChevronDown
-          className={`size-4 text-basalt-muted-foreground transition-transform ${expanded ? "rotate-180" : ""}`}
-        />
-      </button>
+        {/* Detail panel */}
+        <CollapsibleContent unstyled>
+          <LayerCard.Body>
+            <div className="space-y-2 text-sm">
+              <DetailRow label="Time">
+                <Clock className="size-3.5 mr-1" />
+                {formatDateTime(new Date(session.startTime * 1000))}
+                {" — "}
+                {formatDateTime(new Date(session.endTime * 1000))}
+              </DetailRow>
 
-      {/* Detail panel */}
-      {expanded && (
-        <div className="border-t border-basalt-border px-4 py-3 space-y-2 text-sm">
-          <DetailRow label="Time">
-            <Clock className="size-3.5 mr-1" />
-            {formatDateTime(new Date(session.startTime * 1000))}
-            {" — "}
-            {formatDateTime(new Date(session.endTime * 1000))}
-          </DetailRow>
+              <DetailRow label="Window">{session.windowTitle}</DetailRow>
 
-          <DetailRow label="Window">{session.windowTitle}</DetailRow>
+              {session.url && (
+                <DetailRow label="URL">
+                  <a
+                    href={session.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-basalt-primary hover:underline truncate max-w-sm"
+                  >
+                    <Globe className="size-3.5 shrink-0" />
+                    {session.url}
+                    <ExternalLink className="size-3 shrink-0" />
+                  </a>
+                </DetailRow>
+              )}
 
-          {session.url && (
-            <DetailRow label="URL">
-              <a
-                href={session.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-basalt-primary hover:underline truncate max-w-[400px]"
-              >
-                <Globe className="size-3.5 shrink-0" />
-                {session.url}
-                <ExternalLink className="size-3 shrink-0" />
-              </a>
-            </DetailRow>
-          )}
+              {session.tabTitle && <DetailRow label="Tab">{session.tabTitle}</DetailRow>}
 
-          {session.tabTitle && <DetailRow label="Tab">{session.tabTitle}</DetailRow>}
+              {session.tabCount > 0 && <DetailRow label="Tabs">{session.tabCount} open</DetailRow>}
 
-          {session.tabCount > 0 && <DetailRow label="Tabs">{session.tabCount} open</DetailRow>}
+              {session.documentPath && (
+                <DetailRow label="File">
+                  <Code className="break-all">{session.documentPath}</Code>
+                </DetailRow>
+              )}
 
-          {session.documentPath && (
-            <DetailRow label="File">
-              <code className="text-xs bg-basalt-muted px-1.5 py-0.5 rounded break-all">
-                {session.documentPath}
-              </code>
-            </DetailRow>
-          )}
+              {session.bundleId && (
+                <DetailRow label="Bundle ID">
+                  <Code>{session.bundleId}</Code>
+                </DetailRow>
+              )}
 
-          {session.bundleId && (
-            <DetailRow label="Bundle ID">
-              <code className="text-xs bg-basalt-muted px-1.5 py-0.5 rounded">
-                {session.bundleId}
-              </code>
-            </DetailRow>
-          )}
-
-          <DetailRow label="Synced">{formatDateTime(new Date(session.syncedAt))}</DetailRow>
-        </div>
-      )}
-    </div>
+              <DetailRow label="Synced">{formatDateTime(new Date(session.syncedAt))}</DetailRow>
+            </div>
+          </LayerCard.Body>
+        </CollapsibleContent>
+      </LayerCard>
+    </Collapsible>
   );
 }
 
@@ -325,10 +343,10 @@ function SessionRow({
 function DetailRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="text-xs text-basalt-muted-foreground w-16 shrink-0 pt-0.5 text-right">
+      <span className="text-xs leading-5 text-basalt-muted-foreground w-16 shrink-0 text-right">
         {label}
       </span>
-      <div className="flex items-center text-sm min-w-0">{children}</div>
+      <div className="flex items-center text-sm leading-5 min-w-0">{children}</div>
     </div>
   );
 }
@@ -339,17 +357,17 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
 
 function EmptyState({ search, total }: { search: string; total: number }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl bg-basalt-secondary py-16 px-6 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-basalt-background ring-1 ring-basalt-border mb-4">
-        <List className="size-7 text-basalt-muted-foreground" strokeWidth={1.5} />
-      </div>
-      <h2 className="text-lg font-semibold">{search ? "No Matches" : "No Sessions Yet"}</h2>
-      <p className="mt-2 max-w-md text-sm text-basalt-muted-foreground">
-        {search
-          ? `No sessions match "${search}" out of ${total} total.`
-          : "No sessions have been synced. Enable sync in the Gecko mac app to start tracking."}
-      </p>
-    </div>
+    <LayerCard>
+      <LayerCard.Empty
+        icon={<List strokeWidth={1.5} />}
+        title={search ? "No Matches" : "No Sessions Yet"}
+        description={
+          search
+            ? `No sessions match "${search}" out of ${total} total.`
+            : "No sessions have been synced. Enable sync in the Gecko mac app to start tracking."
+        }
+      />
+    </LayerCard>
   );
 }
 
@@ -414,25 +432,27 @@ function SessionsSkeleton() {
   return (
     <div className="space-y-2">
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="rounded-2xl bg-basalt-secondary p-3 flex items-center gap-3">
-          {/* Color dot */}
-          <div className="size-3 rounded-full bg-basalt-muted animate-pulse" />
+        <LayerCard key={i} padding="sm">
+          <div className="flex items-center gap-3">
+            {/* Color dot */}
+            <Skeleton variant="circle" width="0.75rem" height="0.75rem" />
 
-          {/* Content */}
-          <div className="flex-1 space-y-2">
-            <div className="h-4 w-32 rounded bg-basalt-muted animate-pulse" />
-            <div className="h-3 w-48 rounded bg-basalt-muted animate-pulse" />
+            {/* Content */}
+            <div className="flex-1 space-y-2">
+              <Skeleton width="8rem" height="1rem" />
+              <Skeleton width="12rem" height="0.75rem" />
+            </div>
+
+            {/* Duration */}
+            <div className="space-y-2">
+              <Skeleton width="3rem" height="1rem" className="ml-auto" />
+              <Skeleton width="4rem" height="0.75rem" className="ml-auto" />
+            </div>
+
+            {/* Chevron */}
+            <Skeleton width="1rem" height="1rem" />
           </div>
-
-          {/* Duration */}
-          <div className="text-right space-y-2">
-            <div className="h-4 w-12 rounded bg-basalt-muted animate-pulse ml-auto" />
-            <div className="h-3 w-16 rounded bg-basalt-muted animate-pulse ml-auto" />
-          </div>
-
-          {/* Chevron */}
-          <div className="size-4 rounded bg-basalt-muted animate-pulse" />
-        </div>
+        </LayerCard>
       ))}
     </div>
   );

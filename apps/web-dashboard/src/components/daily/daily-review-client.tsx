@@ -13,13 +13,20 @@
 
 "use client";
 
+import { Badge } from "@nocoo/basalt/components/badge";
+import { Banner } from "@nocoo/basalt/components/banner";
 import { Button } from "@nocoo/basalt/components/button";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@nocoo/basalt/components/collapsible";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { Popover, PopoverContent, PopoverTrigger } from "@nocoo/basalt/components/popover";
 import {
   AlertCircle,
   Calendar,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Clock,
@@ -135,7 +142,7 @@ function formatYMD(d: Date): string {
 function scoreColorClass(score: number): string {
   if (score >= 80) return "text-basalt-success";
   if (score >= 60) return "text-basalt-warning";
-  return "text-basalt-destructive";
+  return "text-basalt-danger";
 }
 
 /**
@@ -360,34 +367,34 @@ function ModelDetailsCard({ ai }: { ai: AnalyzeResponse }) {
   if (items.length === 0) return null;
 
   return (
-    <div className="rounded-basalt-card bg-basalt-secondary p-4 md:p-5">
-      <div className="flex items-center gap-2 mb-3">
-        <Cpu className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
-        <h3 className="text-sm font-normal text-basalt-muted-foreground">Model Details</h3>
-        {ai.cached && (
-          <span className="ml-auto text-xs font-medium text-basalt-muted-foreground bg-basalt-secondary px-2 py-0.5 rounded-basalt-widget">
-            Cached
-          </span>
-        )}
-      </div>
-      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-        {items.map((item) => (
-          <div
-            key={item.label}
-            className="flex items-center gap-2 rounded-basalt-widget bg-basalt-secondary px-3 py-2"
-          >
-            <item.icon
-              className="h-3.5 w-3.5 text-basalt-muted-foreground shrink-0"
-              strokeWidth={1.5}
-            />
-            <div className="min-w-0">
-              <p className="text-xs text-basalt-muted-foreground">{item.label}</p>
-              <p className="text-sm text-basalt-foreground truncate">{item.value}</p>
+    <LayerCard>
+      <LayerCard.Header>
+        <div className="flex items-center gap-2">
+          <Cpu className="size-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+          <LayerCard.Title>Model Details</LayerCard.Title>
+        </div>
+        {ai.cached && <Badge tone="neutral">Cached</Badge>}
+      </LayerCard.Header>
+      <LayerCard.Body>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {items.map((item) => (
+            <div
+              key={item.label}
+              className="flex items-center gap-2 rounded-basalt-md bg-basalt-well px-3 py-2"
+            >
+              <item.icon
+                className="size-3.5 text-basalt-muted-foreground shrink-0"
+                strokeWidth={1.5}
+              />
+              <div className="min-w-0">
+                <p className="text-xs text-basalt-muted-foreground">{item.label}</p>
+                <p className="text-sm text-basalt-foreground truncate">{item.value}</p>
+              </div>
             </div>
-          </div>
-        ))}
-      </div>
-    </div>
+          ))}
+        </div>
+      </LayerCard.Body>
+    </LayerCard>
   );
 }
 
@@ -405,32 +412,31 @@ function PromptCard({
   onToggle: () => void;
 }) {
   return (
-    <div className="rounded-basalt-card bg-basalt-secondary overflow-hidden">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="w-full flex items-center gap-2 p-4 md:p-5 text-left hover:bg-basalt-accent/50 transition-colors"
-      >
-        <FileText className="h-4 w-4 text-basalt-muted-foreground shrink-0" strokeWidth={1.5} />
-        <h3 className="text-sm font-normal text-basalt-muted-foreground">Prompt</h3>
-        <span className="ml-auto text-xs font-medium text-basalt-muted-foreground bg-basalt-secondary px-2 py-0.5 rounded-basalt-widget">
-          {Math.round(prompt.length / 1000)}k chars
-        </span>
-        <ChevronDown
-          className={`h-4 w-4 text-basalt-muted-foreground shrink-0 transition-transform duration-200 ${
-            collapsed ? "-rotate-90" : ""
-          }`}
-          strokeWidth={1.5}
-        />
-      </button>
-      {!collapsed && (
-        <div className="px-4 pb-4 md:px-5 md:pb-5">
-          <pre className="text-xs text-basalt-foreground/80 leading-relaxed whitespace-pre-wrap break-words max-h-[400px] overflow-y-auto rounded-basalt-widget bg-basalt-secondary p-3 font-mono">
-            {prompt}
-          </pre>
-        </div>
-      )}
-    </div>
+    <Collapsible open={!collapsed} onOpenChange={() => onToggle()}>
+      <LayerCard>
+        <LayerCard.Header asChild>
+          <CollapsibleTrigger className="hover:bg-basalt-hover transition-colors [&>span:first-child]:flex-1">
+            <span className="flex min-w-0 flex-1 items-center gap-2">
+              <FileText
+                className="size-4 text-basalt-muted-foreground shrink-0"
+                strokeWidth={1.5}
+              />
+              <span className="text-sm font-medium text-basalt-foreground">Prompt</span>
+              <span className="ml-auto">
+                <Badge tone="neutral">{Math.round(prompt.length / 1000)}k chars</Badge>
+              </span>
+            </span>
+          </CollapsibleTrigger>
+        </LayerCard.Header>
+        <CollapsibleContent unstyled>
+          <LayerCard.Well>
+            <pre className="max-h-96 overflow-y-auto whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-basalt-foreground/80">
+              {prompt}
+            </pre>
+          </LayerCard.Well>
+        </CollapsibleContent>
+      </LayerCard>
+    </Collapsible>
   );
 }
 
@@ -464,10 +470,12 @@ function AiAnalysisPanel({
     return (
       <div className="space-y-4">
         {promptCard}
-        <div className="rounded-basalt-card bg-basalt-secondary p-4 md:p-5 flex flex-col items-center justify-center min-h-[200px]">
-          <Loader2 className="size-6 animate-spin text-basalt-muted-foreground mb-2" />
-          <p className="text-sm text-basalt-muted-foreground">Analyzing with AI...</p>
-        </div>
+        <LayerCard>
+          <div className="flex min-h-48 flex-col items-center justify-center gap-2">
+            <Loader2 className="size-6 animate-spin text-basalt-muted-foreground" />
+            <p className="text-sm text-basalt-muted-foreground">Analyzing with AI...</p>
+          </div>
+        </LayerCard>
       </div>
     );
   }
@@ -476,34 +484,39 @@ function AiAnalysisPanel({
     return (
       <div className="space-y-4">
         {promptCard}
-        <div className="rounded-basalt-card bg-basalt-secondary p-4 md:p-5">
+        <LayerCard>
           <div className="flex items-center gap-2 mb-2">
-            <AlertCircle className="h-4 w-4 text-basalt-destructive" strokeWidth={1.5} />
-            <h3 className="text-sm font-normal text-basalt-destructive">Analysis failed</h3>
+            <AlertCircle className="size-4 text-basalt-danger" strokeWidth={1.5} />
+            <h3 className="text-sm font-normal text-basalt-danger">Analysis failed</h3>
           </div>
           <pre className="text-xs text-basalt-muted-foreground whitespace-pre-wrap break-all max-h-72 overflow-auto font-mono leading-relaxed">
             {error}
           </pre>
-          <Button variant="outline" size="sm" onClick={() => onGenerate()} className="mt-3">
-            Retry
-          </Button>
-        </div>
+          <div className="mt-3">
+            <Button variant="outline" size="sm" onClick={() => onGenerate()}>
+              Retry
+            </Button>
+          </div>
+        </LayerCard>
       </div>
     );
   }
 
   if (!ai) {
     return (
-      <div className="rounded-basalt-card bg-basalt-secondary p-4 md:p-5 flex flex-col items-center justify-center min-h-[200px]">
-        <Sparkles className="size-8 text-basalt-muted-foreground mb-3" strokeWidth={1.5} />
-        <p className="text-sm text-basalt-muted-foreground mb-3">
-          Generate an AI-powered analysis of your day.
-        </p>
-        <Button onClick={() => onGenerate()} size="sm">
-          <Sparkles />
-          Analyze
-        </Button>
-      </div>
+      <LayerCard>
+        <LayerCard.Empty
+          icon={<Sparkles strokeWidth={1.5} />}
+          title="AI Analysis"
+          description="Generate an AI-powered analysis of your day."
+          action={
+            <Button onClick={() => onGenerate()} size="sm">
+              <Sparkles />
+              Analyze
+            </Button>
+          }
+        />
+      </LayerCard>
     );
   }
 
@@ -513,90 +526,91 @@ function AiAnalysisPanel({
       {promptCard}
 
       {/* Main AI content card */}
-      <div className="rounded-basalt-card bg-basalt-secondary p-4 md:p-5">
-        <div className="flex items-center gap-2 mb-3">
-          <Sparkles className="h-4 w-4 text-basalt-muted-foreground" strokeWidth={1.5} />
-          <h3 className="text-sm font-normal text-basalt-muted-foreground">AI Analysis</h3>
+      <LayerCard>
+        <LayerCard.Header>
+          <div className="flex items-center gap-2">
+            <Sparkles className="size-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+            <LayerCard.Title>AI Analysis</LayerCard.Title>
+          </div>
           <Button
             variant="ghost"
             size="icon"
             onClick={() => onGenerate(true)}
             disabled={loading}
-            className="ml-auto"
             aria-label="Regenerate AI analysis"
           >
             <RefreshCw className={loading ? "animate-spin" : undefined} />
           </Button>
-        </div>
+        </LayerCard.Header>
 
-        {/* Highlights */}
-        {ai.result.highlights.length > 0 && (
-          <div className="mb-4">
-            <h4 className="text-xs text-basalt-muted-foreground mb-2">Highlights</h4>
-            <ul className="space-y-1.5">
-              {ai.result.highlights.map((h, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm text-basalt-foreground">
-                  <span className="text-basalt-success mt-0.5 shrink-0">+</span>
-                  <span>{h}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <LayerCard.Body>
+          {/* Highlights */}
+          {ai.result.highlights.length > 0 && (
+            <div className="mb-4">
+              <h4 className="text-xs text-basalt-muted-foreground mb-2">Highlights</h4>
+              <ul className="space-y-2">
+                {ai.result.highlights.map((h, i) => (
+                  <li key={i} className="flex items-baseline gap-2 text-sm text-basalt-foreground">
+                    <span className="text-basalt-success shrink-0">+</span>
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
-        {/* Improvements */}
-        {ai.result.improvements.length > 0 && (
-          <div className="mb-4">
-            <h4 className="text-xs text-basalt-muted-foreground mb-2">Improvements</h4>
-            <ul className="space-y-1.5">
-              {ai.result.improvements.map((imp, i) => (
-                <li key={i} className="flex items-start gap-2 text-sm text-basalt-foreground">
-                  <span className="text-basalt-warning mt-0.5 shrink-0">-</span>
-                  <span>{imp}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+          {/* Improvements */}
+          {ai.result.improvements.length > 0 && (
+            <div className="mb-4">
+              <h4 className="text-xs text-basalt-muted-foreground mb-2">Improvements</h4>
+              <ul className="space-y-2">
+                {ai.result.improvements.map((imp, i) => (
+                  <li key={i} className="flex items-baseline gap-2 text-sm text-basalt-foreground">
+                    <span className="text-basalt-warning shrink-0">-</span>
+                    <span>{imp}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
-        {/* Time Segments */}
-        {ai.result.timeSegments && ai.result.timeSegments.length > 0 && (
-          <div className="mb-4">
-            <h4 className="text-xs text-basalt-muted-foreground mb-2">Time Segments</h4>
-            <div className="space-y-2">
-              {ai.result.timeSegments.map((seg, i) => (
-                <div key={i} className="rounded-basalt-widget bg-basalt-secondary px-3 py-2.5">
-                  <div className="flex items-center gap-2 mb-1">
-                    <Clock
-                      className="h-3.5 w-3.5 text-basalt-muted-foreground shrink-0"
-                      strokeWidth={1.5}
-                    />
-                    <span className="text-xs font-medium text-basalt-muted-foreground font-display tracking-tight">
-                      {seg.timeRange}
-                    </span>
-                    <span className="text-xs font-medium text-basalt-primary bg-basalt-primary/10 px-1.5 py-0.5 rounded">
-                      {seg.label}
-                    </span>
+          {/* Time Segments */}
+          {ai.result.timeSegments && ai.result.timeSegments.length > 0 && (
+            <div className="mb-4">
+              <h4 className="text-xs text-basalt-muted-foreground mb-2">Time Segments</h4>
+              <div className="space-y-2">
+                {ai.result.timeSegments.map((seg, i) => (
+                  <div key={i} className="rounded-basalt-md bg-basalt-well px-3 py-2">
+                    <div className="flex items-center gap-2 mb-1">
+                      <Clock
+                        className="size-3.5 text-basalt-muted-foreground shrink-0"
+                        strokeWidth={1.5}
+                      />
+                      <span className="text-xs font-medium text-basalt-muted-foreground font-display tracking-tight">
+                        {seg.timeRange}
+                      </span>
+                      <Badge tone="info">{seg.label}</Badge>
+                    </div>
+                    <p className="text-sm text-basalt-foreground leading-relaxed">
+                      {seg.description}
+                    </p>
                   </div>
-                  <p className="text-sm text-basalt-foreground leading-relaxed">
-                    {seg.description}
-                  </p>
-                </div>
-              ))}
+                ))}
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
-        {/* Summary (Markdown rendered) */}
-        {ai.result.summary && (
-          <div className="pt-3 border-t border-basalt-border/50">
-            <h4 className="text-xs text-basalt-muted-foreground mb-2">Summary</h4>
-            <div className="prose prose-sm max-w-none text-sm leading-relaxed text-basalt-foreground [&_h1]:text-base [&_h1]:font-semibold [&_h2]:text-sm [&_h2]:font-semibold [&_h3]:text-sm [&_h3]:font-medium [&_p]:mb-2 [&_p]:last:mb-0 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_code]:text-xs [&_code]:bg-basalt-secondary [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded">
-              <Markdown>{ai.result.summary}</Markdown>
+          {/* Summary (Markdown rendered) */}
+          {ai.result.summary && (
+            <div className="pt-3 border-t border-basalt-border/50">
+              <h4 className="text-xs text-basalt-muted-foreground mb-2">Summary</h4>
+              <div className="prose prose-sm max-w-none text-sm leading-relaxed text-basalt-foreground [&_h1]:text-base [&_h1]:font-semibold [&_h2]:text-sm [&_h2]:font-semibold [&_h3]:text-sm [&_h3]:font-medium [&_p]:mb-2 [&_p]:last:mb-0 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_code]:rounded-basalt-xs [&_code]:bg-basalt-well [&_code]:px-1 [&_code]:text-xs">
+                <Markdown>{ai.result.summary}</Markdown>
+              </div>
             </div>
-          </div>
-        )}
-      </div>
+          )}
+        </LayerCard.Body>
+      </LayerCard>
 
       {/* Model details card (separate) */}
       <ModelDetailsCard ai={ai} />
@@ -762,33 +776,33 @@ export function DailyReviewClient({ date }: { date: string }) {
 
       {/* Error */}
       {error && (
-        <div className="rounded-basalt-widget bg-basalt-destructive/10 px-3 py-2 text-sm text-basalt-destructive">
+        <Banner tone="danger" size="sm">
           {error}
-        </div>
+        </Banner>
       )}
 
       {/* Loading skeleton */}
       {loading && (
         <div className="grid gap-4 lg:grid-cols-5">
           <div className="lg:col-span-3 space-y-4">
-            <LoadingSkeleton height="h-[200px]" />
-            <LoadingSkeleton height="h-[300px]" />
+            <LoadingSkeleton height="h-52" />
+            <LoadingSkeleton height="h-72" />
           </div>
           <div className="lg:col-span-2">
-            <LoadingSkeleton height="h-[200px]" />
+            <LoadingSkeleton height="h-52" />
           </div>
         </div>
       )}
 
       {/* Empty state */}
       {!loading && data && !hasData && (
-        <div className="flex flex-col items-center justify-center rounded-basalt-card bg-basalt-secondary py-16 px-6 text-center">
-          <Calendar className="size-8 text-basalt-muted-foreground mb-4" strokeWidth={1.5} />
-          <h2 className="text-lg font-semibold">No Data</h2>
-          <p className="mt-2 max-w-md text-sm text-basalt-muted-foreground">
-            No sessions recorded on {formatDateDisplay(date)}. Try selecting a different date.
-          </p>
-        </div>
+        <LayerCard>
+          <LayerCard.Empty
+            icon={<Calendar strokeWidth={1.5} />}
+            title="No Data"
+            description={`No sessions recorded on ${formatDateDisplay(date)}. Try selecting a different date.`}
+          />
+        </LayerCard>
       )}
 
       {/* Main content */}
@@ -826,12 +840,12 @@ export function DailyReviewClient({ date }: { date: string }) {
 // Skeleton
 // ---------------------------------------------------------------------------
 
-function LoadingSkeleton({ height = "h-[200px]" }: { height?: string }) {
+function LoadingSkeleton({ height = "h-52" }: { height?: string }) {
   return (
-    <div
-      className={`rounded-basalt-card bg-basalt-secondary p-4 md:p-5 ${height} flex items-center justify-center`}
-    >
-      <Loader2 className="size-6 animate-spin text-basalt-muted-foreground" />
-    </div>
+    <LayerCard>
+      <div className={`${height} flex items-center justify-center`}>
+        <Loader2 className="size-6 animate-spin text-basalt-muted-foreground" />
+      </div>
+    </LayerCard>
   );
 }
