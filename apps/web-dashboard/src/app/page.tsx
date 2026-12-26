@@ -1,7 +1,12 @@
 "use client";
 
+import { Banner } from "@nocoo/basalt/components/banner";
 import { Button } from "@nocoo/basalt/components/button";
+import { ChartTooltip } from "@nocoo/basalt/components/chart";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
+import { StatCard, StatGrid } from "@nocoo/basalt/components/stat-card";
 import { ToggleGroup, ToggleGroupItem } from "@nocoo/basalt/components/toggle-group";
 import {
   AppWindow,
@@ -31,7 +36,6 @@ import {
 import { useMe } from "@/hooks/use-me";
 import { AXIS_CONFIG, BAR_RADIUS, formatDurationCompact, getChartColor } from "@/lib/chart-config";
 import { CHART_COLORS, chartPrimary, withAlpha } from "@/lib/palette";
-import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -131,15 +135,15 @@ export default function DashboardPage() {
       />
 
       {error && (
-        <div className="rounded-lg bg-basalt-destructive/10 px-3 py-2 text-sm text-basalt-destructive">
+        <Banner tone="danger" size="sm">
           {error}
-        </div>
+        </Banner>
       )}
 
       {/* Stats cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <StatGrid columns={4}>
         <StatCard
-          icon={<Clock className="size-5" />}
+          icon={<Clock />}
           title="Total Time"
           value={formatDuration(stats?.totalDuration ?? 0)}
           subtitle={periodLabel(period)}
@@ -147,7 +151,7 @@ export default function DashboardPage() {
           className="animate-fade-up stagger-1"
         />
         <StatCard
-          icon={<AppWindow className="size-5" />}
+          icon={<AppWindow />}
           title="Apps Used"
           value={stats?.totalApps?.toString() ?? "0"}
           subtitle={periodLabel(period)}
@@ -155,7 +159,7 @@ export default function DashboardPage() {
           className="animate-fade-up stagger-2"
         />
         <StatCard
-          icon={<Monitor className="size-5" />}
+          icon={<Monitor />}
           title="Sessions"
           value={stats?.totalSessions?.toString() ?? "0"}
           subtitle={periodLabel(period)}
@@ -163,14 +167,14 @@ export default function DashboardPage() {
           className="animate-fade-up stagger-3"
         />
         <StatCard
-          icon={<Timer className="size-5" />}
+          icon={<Timer />}
           title="Longest Session"
           value={formatDuration(stats?.longestSession ?? 0)}
           subtitle={periodLabel(period)}
           loading={loading}
           className="animate-fade-up stagger-4"
         />
-      </div>
+      </StatGrid>
 
       {/* Charts row */}
       {loading ? (
@@ -227,51 +231,10 @@ function PeriodSelector({ value, onChange }: { value: Period; onChange: (p: Peri
 }
 
 // =============================================================================
-// Stat Card
-// =============================================================================
-
-function StatCard({
-  icon,
-  title,
-  value,
-  subtitle,
-  loading,
-  className,
-}: {
-  icon: React.ReactNode;
-  title: string;
-  value: string;
-  subtitle: string;
-  loading: boolean;
-  className?: string;
-}) {
-  return (
-    <div className={cn("rounded-2xl bg-basalt-secondary p-4", className)}>
-      <div className="flex items-center gap-2 text-basalt-muted-foreground mb-2">
-        {icon}
-        <span className="text-sm">{title}</span>
-      </div>
-      {loading ? (
-        <div className="h-8 w-20 animate-pulse rounded-md bg-basalt-muted" />
-      ) : (
-        <p className="text-2xl font-semibold">{value}</p>
-      )}
-      <p className="mt-1 text-xs text-basalt-muted-foreground">{subtitle}</p>
-    </div>
-  );
-}
-
-// =============================================================================
 // Daily Screen Time Bar Chart
 // =============================================================================
 
-function DailyChart({
-  timeline,
-  className = "",
-}: {
-  timeline: TimelineEntry[];
-  className?: string;
-}) {
+function DailyChart({ timeline, className }: { timeline: TimelineEntry[]; className?: string }) {
   // Format dates for display: "Mon 24", "Tue 25", etc.
   const chartData = timeline.map((entry) => {
     const d = new Date(`${entry.date}T00:00:00`);
@@ -287,30 +250,41 @@ function DailyChart({
   });
 
   return (
-    <div className={`rounded-2xl bg-basalt-secondary p-4 ${className}`}>
-      <div className="flex items-center gap-2 mb-4">
-        <TrendingUp className="size-5 text-basalt-muted-foreground" strokeWidth={1.5} />
-        <h2 className="text-lg font-semibold">Daily Screen Time</h2>
-      </div>
-      <div className="h-[280px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
-            <CartesianGrid
-              strokeDasharray="3 3"
-              vertical={false}
-              stroke={withAlpha("chart-muted", 0.5)}
-            />
-            <XAxis dataKey="label" {...AXIS_CONFIG} />
-            <YAxis
-              {...AXIS_CONFIG}
-              tickFormatter={(v: number) => formatDurationCompact(v * 3600)}
-            />
-            <RechartsTooltip content={<DailyTooltip />} isAnimationActive={false} />
-            <Bar dataKey="hours" fill={chartPrimary} radius={BAR_RADIUS.vertical} maxBarSize={48} />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-    </div>
+    <LayerCard className={className}>
+      <LayerCard.Header>
+        <div className="flex items-center gap-2">
+          <TrendingUp className="size-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+          <LayerCard.Title asChild>
+            <h2>Daily Screen Time</h2>
+          </LayerCard.Title>
+        </div>
+      </LayerCard.Header>
+      <LayerCard.Body>
+        <div className="h-72">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={chartData} margin={{ top: 4, right: 4, bottom: 0, left: -12 }}>
+              <CartesianGrid
+                strokeDasharray="3 3"
+                vertical={false}
+                stroke={withAlpha("chart-muted", 0.5)}
+              />
+              <XAxis dataKey="label" {...AXIS_CONFIG} />
+              <YAxis
+                {...AXIS_CONFIG}
+                tickFormatter={(v: number) => formatDurationCompact(v * 3600)}
+              />
+              <RechartsTooltip content={<DailyTooltip />} isAnimationActive={false} />
+              <Bar
+                dataKey="hours"
+                fill={chartPrimary}
+                radius={BAR_RADIUS.vertical}
+                maxBarSize={48}
+              />
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </LayerCard.Body>
+    </LayerCard>
   );
 }
 
@@ -327,12 +301,12 @@ function DailyTooltip({
   const data = entry.payload;
 
   return (
-    <div className="rounded-[var(--basalt-radius-widget)] bg-basalt-secondary px-3 py-2 text-sm">
+    <ChartTooltip className="text-basalt-sm">
       <p className="font-medium">{data.label}</p>
       <p className="text-basalt-muted-foreground">
         {formatDuration(data.duration)} &middot; {data.sessions} sessions
       </p>
-    </div>
+    </ChartTooltip>
   );
 }
 
@@ -340,7 +314,7 @@ function DailyTooltip({
 // App Usage Donut Chart
 // =============================================================================
 
-function AppDonut({ apps, className = "" }: { apps: TopApp[]; className?: string }) {
+function AppDonut({ apps, className }: { apps: TopApp[]; className?: string }) {
   // Take top 5, merge rest into "Other"
   const top = apps.slice(0, 5);
   const rest = apps.slice(5);
@@ -363,50 +337,54 @@ function AppDonut({ apps, className = "" }: { apps: TopApp[]; className?: string
   const totalDuration = apps.reduce((sum, a) => sum + a.totalDuration, 0);
 
   return (
-    <div className={`rounded-2xl bg-basalt-secondary p-4 ${className}`}>
-      <div className="flex items-center gap-2 mb-4">
-        <PieChartIcon className="size-5 text-basalt-muted-foreground" strokeWidth={1.5} />
-        <h2 className="text-lg font-semibold">App Usage</h2>
-      </div>
-      <div className="h-[200px]">
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={chartData}
-              cx="50%"
-              cy="50%"
-              innerRadius={55}
-              outerRadius={85}
-              paddingAngle={2}
-              dataKey="value"
-              stroke="none"
-            >
-              {chartData.map((entry, i) => (
-                <Cell key={i} fill={entry.color} />
-              ))}
-            </Pie>
-            <RechartsTooltip
-              content={<DonutTooltip total={totalDuration} />}
-              isAnimationActive={false}
-            />
-          </PieChart>
-        </ResponsiveContainer>
-      </div>
-      {/* Legend */}
-      <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1.5">
-        {chartData.map((entry, i) => (
-          <div key={i} className="flex items-center gap-1.5 text-xs">
-            <span
-              className="inline-block size-2.5 rounded-full shrink-0"
-              style={{ backgroundColor: entry.color }}
-            />
-            <span className="text-basalt-muted-foreground truncate max-w-[100px]">
-              {entry.name}
-            </span>
-          </div>
-        ))}
-      </div>
-    </div>
+    <LayerCard className={className}>
+      <LayerCard.Header>
+        <div className="flex items-center gap-2">
+          <PieChartIcon className="size-4 text-basalt-muted-foreground" strokeWidth={1.5} />
+          <LayerCard.Title asChild>
+            <h2>App Usage</h2>
+          </LayerCard.Title>
+        </div>
+      </LayerCard.Header>
+      <LayerCard.Body>
+        <div className="h-52">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={chartData}
+                cx="50%"
+                cy="50%"
+                innerRadius={55}
+                outerRadius={85}
+                paddingAngle={2}
+                dataKey="value"
+                stroke="none"
+              >
+                {chartData.map((entry, i) => (
+                  <Cell key={i} fill={entry.color} />
+                ))}
+              </Pie>
+              <RechartsTooltip
+                content={<DonutTooltip total={totalDuration} />}
+                isAnimationActive={false}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+        </div>
+        {/* Legend */}
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+          {chartData.map((entry, i) => (
+            <div key={i} className="flex items-center gap-2 text-basalt-sm">
+              <span
+                className="inline-block size-2 rounded-basalt-full shrink-0"
+                style={{ backgroundColor: entry.color }}
+              />
+              <span className="text-basalt-muted-foreground truncate max-w-24">{entry.name}</span>
+            </div>
+          ))}
+        </div>
+      </LayerCard.Body>
+    </LayerCard>
   );
 }
 
@@ -426,12 +404,12 @@ function DonutTooltip({
   const pct = total > 0 ? ((data.value / total) * 100).toFixed(1) : "0";
 
   return (
-    <div className="rounded-[var(--basalt-radius-widget)] bg-basalt-secondary px-3 py-2 text-sm">
+    <ChartTooltip className="text-basalt-sm">
       <p className="font-medium">{data.name}</p>
       <p className="text-basalt-muted-foreground">
         {formatDuration(data.value)} ({pct}%)
       </p>
-    </div>
+    </ChartTooltip>
   );
 }
 
@@ -439,14 +417,18 @@ function DonutTooltip({
 // Chart Skeleton
 // =============================================================================
 
-function ChartSkeleton({ className = "" }: { className?: string }) {
+function ChartSkeleton({ className }: { className?: string }) {
   return (
-    <div className={`rounded-2xl bg-basalt-secondary p-4 ${className}`}>
-      <div className="h-5 w-40 animate-pulse rounded-md bg-basalt-muted mb-4" />
-      <div className="h-[280px] flex items-center justify-center">
-        <Loader2 className="size-6 animate-spin text-basalt-muted-foreground" />
-      </div>
-    </div>
+    <LayerCard className={className}>
+      <LayerCard.Header>
+        <Skeleton width="10rem" height="1.25rem" />
+      </LayerCard.Header>
+      <LayerCard.Body>
+        <div className="flex h-72 items-center justify-center">
+          <Loader2 className="size-6 animate-spin text-basalt-muted-foreground" />
+        </div>
+      </LayerCard.Body>
+    </LayerCard>
   );
 }
 
@@ -467,39 +449,38 @@ function TopAppsTable({ apps, totalDuration }: { apps: TopApp[]; totalDuration: 
           const pct = totalDuration > 0 ? (app.totalDuration / totalDuration) * 100 : 0;
 
           return (
-            <div
-              key={app.appName}
-              className="flex items-center gap-3 rounded-2xl bg-basalt-secondary p-3"
-            >
-              {/* Rank */}
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-basalt-background text-xs font-medium ring-1 ring-basalt-border">
-                {i + 1}
-              </span>
+            <LayerCard key={app.appName} padding="sm">
+              <div className="flex items-center gap-3">
+                {/* Rank */}
+                <span className="flex size-7 shrink-0 items-center justify-center rounded-basalt-full bg-basalt-well text-basalt-sm font-medium tabular-nums">
+                  {i + 1}
+                </span>
 
-              {/* App info + bar */}
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium truncate">{app.appName}</span>
-                  <span className="text-xs text-basalt-muted-foreground shrink-0">
-                    {formatDuration(app.totalDuration)}
-                  </span>
-                </div>
-                {/* Progress bar */}
-                <div className="mt-1.5 h-1.5 w-full rounded-full bg-basalt-muted overflow-hidden">
-                  <div
-                    className="h-full rounded-full transition-[width]"
-                    style={{
-                      width: `${Math.max(pct, 1)}%`,
-                      backgroundColor: CHART_COLORS[i % CHART_COLORS.length],
-                    }}
-                  />
-                </div>
-                <div className="mt-1 flex items-center justify-between text-xs text-basalt-muted-foreground">
-                  <span>{app.sessionCount} sessions</span>
-                  <span>{pct.toFixed(1)}%</span>
+                {/* App info + bar */}
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-medium truncate">{app.appName}</span>
+                    <span className="text-xs text-basalt-muted-foreground shrink-0 tabular-nums">
+                      {formatDuration(app.totalDuration)}
+                    </span>
+                  </div>
+                  {/* Progress bar */}
+                  <div className="mt-2 h-2 w-full rounded-basalt-full bg-basalt-well overflow-hidden">
+                    <div
+                      className="h-full rounded-basalt-full transition-[width]"
+                      style={{
+                        width: `${Math.max(pct, 1)}%`,
+                        backgroundColor: CHART_COLORS[i % CHART_COLORS.length],
+                      }}
+                    />
+                  </div>
+                  <div className="mt-1 flex items-center justify-between text-xs text-basalt-muted-foreground tabular-nums">
+                    <span>{app.sessionCount} sessions</span>
+                    <span>{pct.toFixed(1)}%</span>
+                  </div>
                 </div>
               </div>
-            </div>
+            </LayerCard>
           );
         })}
       </div>
@@ -513,17 +494,17 @@ function TopAppsTable({ apps, totalDuration }: { apps: TopApp[]; totalDuration: 
 
 function EmptyState({ period }: { period: Period }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl bg-basalt-secondary py-16 px-6 text-center">
-      <div className="flex h-16 w-16 items-center justify-center rounded-full bg-basalt-background ring-1 ring-basalt-border mb-4">
-        <Monitor className="size-7 text-basalt-muted-foreground" strokeWidth={1.5} />
-      </div>
-      <h2 className="text-lg font-semibold">No Data Yet</h2>
-      <p className="mt-2 max-w-md text-sm text-basalt-muted-foreground">
-        {period === "today"
-          ? "No sessions recorded today. Make sure the Gecko mac app is running."
-          : "No sessions found for this period. Try selecting a different time range."}
-      </p>
-    </div>
+    <LayerCard>
+      <LayerCard.Empty
+        icon={<Monitor strokeWidth={1.5} />}
+        title="No Data Yet"
+        description={
+          period === "today"
+            ? "No sessions recorded today. Make sure the Gecko mac app is running."
+            : "No sessions found for this period. Try selecting a different time range."
+        }
+      />
+    </LayerCard>
   );
 }
 

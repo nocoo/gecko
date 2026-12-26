@@ -1,9 +1,11 @@
 "use client";
 
+import { Banner } from "@nocoo/basalt/components/banner";
 import { Button } from "@nocoo/basalt/components/button";
 import { IconPicker } from "@nocoo/basalt/components/icon-picker";
 import { Input } from "@nocoo/basalt/components/input";
 import { Label } from "@nocoo/basalt/components/label";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { Separator } from "@nocoo/basalt/components/separator";
 import {
@@ -279,16 +281,15 @@ function CategoriesSection({
   return (
     <section className="space-y-6">
       {error && (
-        <div className="flex items-center gap-2 rounded-lg bg-basalt-destructive/10 px-3 py-2 text-sm text-basalt-destructive">
-          <AlertTriangle className="size-4 shrink-0" />
+        <Banner tone="danger" size="sm" icon={<AlertTriangle />}>
           {error}
-        </div>
+        </Banner>
       )}
 
       {loading ? (
-        <div className="rounded-2xl bg-basalt-secondary p-8 text-center text-sm text-basalt-muted-foreground">
-          Loading categories...
-        </div>
+        <LayerCard>
+          <LayerCard.Loading label="Loading categories" />
+        </LayerCard>
       ) : (
         <>
           {/* Default categories */}
@@ -329,15 +330,13 @@ function CategoriesSection({
 
             <div className="space-y-2">
               {customCategories.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-2xl bg-basalt-secondary py-10 px-6 text-center">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-basalt-background ring-1 ring-basalt-border mb-3">
-                    <Layers className="size-4 text-basalt-muted-foreground" strokeWidth={1.5} />
-                  </div>
-                  <p className="text-sm font-medium">No custom categories</p>
-                  <p className="mt-1 text-xs text-basalt-muted-foreground max-w-xs">
-                    Create a category to group apps beyond the built-in defaults.
-                  </p>
-                </div>
+                <LayerCard>
+                  <LayerCard.Empty
+                    icon={<Layers strokeWidth={1.5} />}
+                    title="No custom categories"
+                    description="Create a category to group apps beyond the built-in defaults."
+                  />
+                </LayerCard>
               ) : (
                 customCategories.map((cat) => (
                   <CategoryRow
@@ -500,33 +499,35 @@ function CategoryRow({
   onDelete?: () => void;
 }) {
   return (
-    <div className="flex items-center justify-between rounded-2xl bg-basalt-secondary p-4">
-      <div className="flex items-center gap-3 min-w-0">
-        <CategoryPill title={category.title} icon={category.icon} colorKey={category.slug} />
-        {category.isDefault && (
-          <span className="text-xs text-basalt-muted-foreground">Built-in</span>
+    <LayerCard>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-3 min-w-0">
+          <CategoryPill title={category.title} icon={category.icon} colorKey={category.slug} />
+          {category.isDefault && (
+            <span className="text-xs text-basalt-muted-foreground">Built-in</span>
+          )}
+        </div>
+        {!category.isDefault && (
+          <div className="flex items-center gap-1 shrink-0">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Edit ${category.title}`}
+              onClick={onEdit}
+            >
+              <Pencil />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={`Delete ${category.title}`}
+              onClick={onDelete}
+            >
+              <Trash2 />
+            </Button>
+          </div>
         )}
       </div>
-      {!category.isDefault && (
-        <div className="flex items-center gap-1 shrink-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={`Edit ${category.title}`}
-            onClick={onEdit}
-          >
-            <Pencil />
-          </Button>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={`Delete ${category.title}`}
-            onClick={onDelete}
-          >
-            <Trash2 />
-          </Button>
-        </div>
-      )}
-    </div>
+    </LayerCard>
   );
 }

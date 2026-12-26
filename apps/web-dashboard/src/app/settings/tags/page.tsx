@@ -1,8 +1,10 @@
 "use client";
 
+import { Banner } from "@nocoo/basalt/components/banner";
 import { Button } from "@nocoo/basalt/components/button";
 import { Input } from "@nocoo/basalt/components/input";
 import { Label } from "@nocoo/basalt/components/label";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { AlertTriangle, Pencil, Plus, Tags as TagsIcon, Trash2 } from "@nocoo/basalt/icons";
 import { useCallback, useEffect, useState } from "react";
@@ -198,10 +200,9 @@ function TagsSection({
   return (
     <section className="space-y-4">
       {error && (
-        <div className="flex items-center gap-2 rounded-lg bg-basalt-destructive/10 px-3 py-2 text-sm text-basalt-destructive">
-          <AlertTriangle className="size-4 shrink-0" />
+        <Banner tone="danger" size="sm" icon={<AlertTriangle />}>
           {error}
-        </div>
+        </Banner>
       )}
 
       <div className="flex items-center justify-between">
@@ -216,19 +217,17 @@ function TagsSection({
       </div>
 
       {loading ? (
-        <div className="rounded-2xl bg-basalt-secondary p-8 text-center text-sm text-basalt-muted-foreground">
-          Loading tags...
-        </div>
+        <LayerCard>
+          <LayerCard.Loading label="Loading tags" />
+        </LayerCard>
       ) : tags.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl bg-basalt-secondary py-10 px-6 text-center">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-basalt-background ring-1 ring-basalt-border mb-3">
-            <TagsIcon className="size-4 text-basalt-muted-foreground" strokeWidth={1.5} />
-          </div>
-          <p className="text-sm font-medium">No tags yet</p>
-          <p className="mt-1 text-xs text-basalt-muted-foreground max-w-xs">
-            Create tags to label and organize your apps with flexible groupings.
-          </p>
-        </div>
+        <LayerCard>
+          <LayerCard.Empty
+            icon={<TagsIcon strokeWidth={1.5} />}
+            title="No tags yet"
+            description="Create tags to label and organize your apps with flexible groupings."
+          />
+        </LayerCard>
       ) : (
         <div className="space-y-2">
           {tags.map((tag) => (
@@ -363,16 +362,18 @@ function TagsSection({
 
 function TagRow({ tag, onEdit, onDelete }: { tag: Tag; onEdit: () => void; onDelete: () => void }) {
   return (
-    <div className="flex items-center justify-between rounded-2xl bg-basalt-secondary p-4">
-      <TagBadge name={tag.name} />
-      <div className="flex items-center gap-1 shrink-0">
-        <Button variant="ghost" size="icon" aria-label={`Edit ${tag.name}`} onClick={onEdit}>
-          <Pencil />
-        </Button>
-        <Button variant="ghost" size="icon" aria-label={`Delete ${tag.name}`} onClick={onDelete}>
-          <Trash2 />
-        </Button>
+    <LayerCard>
+      <div className="flex items-center justify-between">
+        <TagBadge name={tag.name} />
+        <div className="flex items-center gap-1 shrink-0">
+          <Button variant="ghost" size="icon" aria-label={`Edit ${tag.name}`} onClick={onEdit}>
+            <Pencil />
+          </Button>
+          <Button variant="ghost" size="icon" aria-label={`Delete ${tag.name}`} onClick={onDelete}>
+            <Trash2 />
+          </Button>
+        </div>
       </div>
-    </div>
+    </LayerCard>
   );
 }

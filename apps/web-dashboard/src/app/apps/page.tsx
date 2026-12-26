@@ -1,8 +1,10 @@
 "use client";
 
+import { Banner } from "@nocoo/basalt/components/banner";
 import { Button } from "@nocoo/basalt/components/button";
 import { Input } from "@nocoo/basalt/components/input";
 import { InputGroup } from "@nocoo/basalt/components/input-group";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { Popover, PopoverContent, PopoverTrigger } from "@nocoo/basalt/components/popover";
 import {
@@ -12,6 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@nocoo/basalt/components/select";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
 import { Textarea } from "@nocoo/basalt/components/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@nocoo/basalt/components/toggle-group";
 import {
@@ -29,7 +32,6 @@ import { useCallback, useEffect, useState } from "react";
 
 import { CategoryPill } from "@/components/category-pill";
 import { TagBadge } from "@/components/tag-badge";
-import { cn } from "@/lib/utils";
 
 // ---------------------------------------------------------------------------
 // Types
@@ -437,24 +439,21 @@ export default function AppsPage() {
 
       {/* Error banner */}
       {error && (
-        <div className="flex items-center gap-2 rounded-lg bg-basalt-destructive/10 px-3 py-2 text-sm text-basalt-destructive">
-          <AlertTriangle className="size-4 shrink-0" />
+        <Banner tone="danger" size="sm" icon={<AlertTriangle />}>
           {error}
-        </div>
+        </Banner>
       )}
 
       {loading ? (
         <AppsSkeleton />
       ) : apps.length === 0 ? (
-        <div className="flex flex-col items-center justify-center rounded-2xl bg-basalt-secondary py-10 px-6 text-center">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-basalt-background ring-1 ring-basalt-border mb-3">
-            <AppWindow className="size-4 text-basalt-muted-foreground" strokeWidth={1.5} />
-          </div>
-          <p className="text-sm font-medium">No tracked apps yet</p>
-          <p className="mt-1 text-xs text-basalt-muted-foreground max-w-xs">
-            Start using the Gecko macOS app and your tracked apps will appear here.
-          </p>
-        </div>
+        <LayerCard>
+          <LayerCard.Empty
+            icon={<AppWindow strokeWidth={1.5} />}
+            title="No tracked apps yet"
+            description="Start using the Gecko macOS app and your tracked apps will appear here."
+          />
+        </LayerCard>
       ) : (
         <>
           {/* Filter + sort controls */}
@@ -550,22 +549,22 @@ function AppsSkeleton() {
   return (
     <div className="space-y-3">
       {Array.from({ length: 6 }).map((_, i) => (
-        <div key={i} className="rounded-2xl bg-basalt-secondary p-4">
+        <LayerCard key={i}>
           {/* Header */}
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0 space-y-2">
-              <div className="h-4 w-32 rounded bg-basalt-muted animate-pulse" />
-              <div className="h-3 w-48 rounded bg-basalt-muted animate-pulse" />
+              <Skeleton width="8rem" height="1rem" />
+              <Skeleton width="12rem" height="0.75rem" />
             </div>
-            <div className="h-3 w-24 rounded bg-basalt-muted animate-pulse shrink-0" />
+            <Skeleton width="6rem" height="0.75rem" className="shrink-0" />
           </div>
           {/* Metadata */}
           <div className="mt-3 flex items-center gap-3">
-            <div className="h-5 w-20 rounded-full bg-basalt-muted animate-pulse" />
-            <div className="h-5 w-14 rounded-full bg-basalt-muted animate-pulse" />
-            <div className="h-5 w-16 rounded-full bg-basalt-muted animate-pulse" />
+            <Skeleton width="5rem" height="1.25rem" className="rounded-basalt-full" />
+            <Skeleton width="3.5rem" height="1.25rem" className="rounded-basalt-full" />
+            <Skeleton width="4rem" height="1.25rem" className="rounded-basalt-full" />
           </div>
-        </div>
+        </LayerCard>
       ))}
     </div>
   );
@@ -635,12 +634,7 @@ function AppRow({
   const hasNote = !!effectiveNote;
 
   return (
-    <div
-      className={cn(
-        "rounded-2xl bg-basalt-secondary p-4 transition-colors",
-        hasChange && "ring-1 ring-basalt-primary/30",
-      )}
-    >
+    <LayerCard outlined={hasChange}>
       {/* Header: App name + stats */}
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
@@ -657,7 +651,7 @@ function AppRow({
       <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
         {/* Category */}
         {hasCategory && (
-          <span className="inline-flex min-w-0 max-w-full items-center gap-0.5">
+          <span className="inline-flex min-w-0 max-w-full items-center gap-1">
             <CategoryPill
               title={selectedCategory.title}
               icon={selectedCategory.icon}
@@ -668,7 +662,6 @@ function AppRow({
               variant="ghost"
               size="icon"
               onClick={() => onCategoryChange("")}
-              className="ml-0.5"
               title="Remove category"
             >
               <X strokeWidth={2} />
@@ -706,13 +699,12 @@ function AppRow({
 
         {/* Tags */}
         {assignedTags.map((tag) => (
-          <span key={tag.id} className="inline-flex min-w-0 max-w-full items-center gap-0.5">
+          <span key={tag.id} className="inline-flex min-w-0 max-w-full items-center gap-1">
             <TagBadge name={tag.name} size="sm" />
             <Button
               variant="ghost"
               size="icon"
               onClick={() => onToggleTag(tag.id)}
-              className="ml-0.5"
               title={`Remove tag "${tag.name}"`}
             >
               <X strokeWidth={2} />
@@ -793,13 +785,7 @@ function AppRow({
               value={effectiveNote}
               onChange={(e) => onNoteChange(e.target.value)}
             />
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={onToggleNoteExpand}
-              className="mt-1.5"
-              title="Close"
-            >
+            <Button variant="ghost" size="icon" onClick={onToggleNoteExpand} title="Close">
               <X strokeWidth={1.5} />
             </Button>
           </div>
@@ -820,6 +806,6 @@ function AppRow({
           </Button>
         )}
       </div>
-    </div>
+    </LayerCard>
   );
 }

@@ -12,6 +12,8 @@
 
 "use client";
 
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
+
 import { useIsDark } from "@/hooks/use-dark";
 import { formatDurationCompact } from "@/lib/chart-config";
 import { getHashColor } from "@/lib/hash-color";
@@ -139,16 +141,20 @@ export function formatTime(minutesSinceMidnight: number): string {
 // Component
 // ---------------------------------------------------------------------------
 
-export function GanttChart({ sessions, topApps, timezone, className = "" }: GanttChartProps) {
+export function GanttChart({ sessions, topApps, timezone, className }: GanttChartProps) {
   const isDark = useIsDark();
   const { rows } = buildGanttData(sessions, topApps, timezone, isDark);
 
   if (rows.length === 0) {
     return (
-      <div className={`rounded-basalt-card bg-basalt-secondary p-4 md:p-5 ${className}`}>
-        <h3 className="text-sm font-normal text-basalt-muted-foreground mb-2">Timeline</h3>
-        <p className="text-sm text-basalt-muted-foreground">No sessions to display.</p>
-      </div>
+      <LayerCard className={className}>
+        <LayerCard.Header>
+          <LayerCard.Title>Timeline</LayerCard.Title>
+        </LayerCard.Header>
+        <LayerCard.Body>
+          <p className="text-sm text-basalt-muted-foreground">No sessions to display.</p>
+        </LayerCard.Body>
+      </LayerCard>
     );
   }
 
@@ -164,122 +170,125 @@ export function GanttChart({ sessions, topApps, timezone, className = "" }: Gant
   }
 
   return (
-    <div className={`rounded-basalt-card bg-basalt-secondary p-4 md:p-5 ${className}`}>
-      <h3 className="text-sm font-normal text-basalt-muted-foreground mb-3">Timeline</h3>
-
-      <div className="overflow-x-auto">
-        <div className="min-w-[500px]">
-          {/* Time axis (top) */}
-          <div className="relative mb-1" style={{ height: AXIS_HEIGHT, marginLeft: LABEL_WIDTH }}>
-            {ticks.map((t) => {
-              const pct = ((t - xMin) / range) * 100;
-              return (
-                <span
-                  key={t}
-                  className="absolute text-[11px] text-basalt-muted-foreground -translate-x-1/2"
-                  style={{ left: `${pct}%` }}
-                >
-                  {formatTime(t)}
-                </span>
-              );
-            })}
-          </div>
-
-          {/* Grid lines (vertical, behind rows) */}
-          <div className="relative">
-            {/* Vertical grid lines */}
-            <div
-              className="absolute inset-0 pointer-events-none"
-              style={{ marginLeft: LABEL_WIDTH }}
-              aria-hidden="true"
-            >
+    <LayerCard className={className}>
+      <LayerCard.Header>
+        <LayerCard.Title>Timeline</LayerCard.Title>
+      </LayerCard.Header>
+      <LayerCard.Body>
+        <div className="overflow-x-auto">
+          <div className="min-w-128">
+            {/* Time axis (top) */}
+            <div className="relative mb-1" style={{ height: AXIS_HEIGHT, marginLeft: LABEL_WIDTH }}>
               {ticks.map((t) => {
                 const pct = ((t - xMin) / range) * 100;
                 return (
-                  <div
+                  <span
                     key={t}
-                    className="absolute top-0 bottom-0 border-l"
-                    style={{
-                      left: `${pct}%`,
-                      borderColor: withAlpha("chart-muted", 0.2),
-                    }}
-                  />
+                    className="absolute text-basalt-xs text-basalt-muted-foreground -translate-x-1/2"
+                    style={{ left: `${pct}%` }}
+                  >
+                    {formatTime(t)}
+                  </span>
                 );
               })}
             </div>
 
-            {/* App rows */}
-            {rows.map((row) => {
-              const color = getHashColor(row.appName, isDark).fg;
-              return (
-                <div key={row.appName} className="flex items-center gap-0 mb-0.5">
-                  {/* App label */}
-                  <div
-                    className="shrink-0 text-xs text-basalt-muted-foreground truncate pr-2 text-right"
-                    style={{ width: LABEL_WIDTH }}
-                    title={`${row.appName} — ${formatDurationCompact(row.totalDuration)}`}
-                  >
-                    {row.appName}
+            {/* Grid lines (vertical, behind rows) */}
+            <div className="relative">
+              {/* Vertical grid lines */}
+              <div
+                className="absolute inset-0 pointer-events-none"
+                style={{ marginLeft: LABEL_WIDTH }}
+                aria-hidden="true"
+              >
+                {ticks.map((t) => {
+                  const pct = ((t - xMin) / range) * 100;
+                  return (
+                    <div
+                      key={t}
+                      className="absolute top-0 bottom-0 border-l"
+                      style={{
+                        left: `${pct}%`,
+                        borderColor: withAlpha("chart-muted", 0.2),
+                      }}
+                    />
+                  );
+                })}
+              </div>
+
+              {/* App rows */}
+              {rows.map((row) => {
+                const color = getHashColor(row.appName, isDark).fg;
+                return (
+                  <div key={row.appName} className="flex items-center gap-0 mb-1">
+                    {/* App label */}
+                    <div
+                      className="shrink-0 text-xs text-basalt-muted-foreground truncate pr-2 text-right"
+                      style={{ width: LABEL_WIDTH }}
+                      title={`${row.appName} — ${formatDurationCompact(row.totalDuration)}`}
+                    >
+                      {row.appName}
+                    </div>
+                    {/* Segment track */}
+                    <div
+                      className="relative flex-1 rounded-basalt-xs overflow-hidden"
+                      style={{
+                        height: 24,
+                        backgroundColor: withAlpha("chart-muted", 0.1),
+                      }}
+                    >
+                      {row.segments.map((seg, i) => {
+                        // Clamp segment to visible [xMin, xMax] range
+                        const segEnd = seg.startMin + seg.durationMin;
+                        const clampedStart = Math.max(xMin, seg.startMin);
+                        const clampedEnd = Math.min(xMax, segEnd);
+                        // Skip segments entirely outside the visible range
+                        if (clampedStart >= clampedEnd) return null;
+                        const left = ((clampedStart - xMin) / range) * 100;
+                        const width = ((clampedEnd - clampedStart) / range) * 100;
+                        return (
+                          <div
+                            key={i}
+                            className="absolute top-0.5 bottom-0.5 rounded-basalt-xs transition-opacity hover:opacity-80"
+                            style={{
+                              left: `${left}%`,
+                              width: `${Math.max(0.3, width)}%`,
+                              backgroundColor: color,
+                              opacity: 0.85,
+                            }}
+                            title={`${seg.windowTitle}\n${formatTime(seg.startMin)} — ${formatDurationCompact(seg.durationSec)}`}
+                          />
+                        );
+                      })}
+                    </div>
                   </div>
-                  {/* Segment track */}
-                  <div
-                    className="relative flex-1 rounded-sm overflow-hidden"
-                    style={{
-                      height: 24,
-                      backgroundColor: withAlpha("chart-muted", 0.1),
-                    }}
-                  >
-                    {row.segments.map((seg, i) => {
-                      // Clamp segment to visible [xMin, xMax] range
-                      const segEnd = seg.startMin + seg.durationMin;
-                      const clampedStart = Math.max(xMin, seg.startMin);
-                      const clampedEnd = Math.min(xMax, segEnd);
-                      // Skip segments entirely outside the visible range
-                      if (clampedStart >= clampedEnd) return null;
-                      const left = ((clampedStart - xMin) / range) * 100;
-                      const width = ((clampedEnd - clampedStart) / range) * 100;
-                      return (
-                        <div
-                          key={i}
-                          className="absolute top-0.5 bottom-0.5 rounded-sm transition-opacity hover:opacity-80"
-                          style={{
-                            left: `${left}%`,
-                            width: `${Math.max(0.3, width)}%`,
-                            backgroundColor: color,
-                            opacity: 0.85,
-                          }}
-                          title={`${seg.windowTitle}\n${formatTime(seg.startMin)} — ${formatDurationCompact(seg.durationSec)}`}
-                        />
-                      );
-                    })}
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
 
-      {/* Color legend */}
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5">
-        {rows.slice(0, 10).map((row) => {
-          const color = getHashColor(row.appName).fg;
-          return (
-            <div key={row.appName} className="flex items-center gap-1.5 text-xs">
-              <span
-                className="inline-block size-2.5 rounded-full shrink-0"
-                style={{ backgroundColor: color }}
-              />
-              <span className="text-basalt-muted-foreground truncate max-w-[100px]">
-                {row.appName}
-              </span>
-              <span className="text-basalt-muted-foreground">
-                {formatDurationCompact(row.totalDuration)}
-              </span>
-            </div>
-          );
-        })}
-      </div>
-    </div>
+        {/* Color legend */}
+        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+          {rows.slice(0, 10).map((row) => {
+            const color = getHashColor(row.appName).fg;
+            return (
+              <div key={row.appName} className="flex items-center gap-2 text-xs">
+                <span
+                  className="inline-block size-2 rounded-basalt-full shrink-0"
+                  style={{ backgroundColor: color }}
+                />
+                <span className="text-basalt-muted-foreground truncate max-w-24">
+                  {row.appName}
+                </span>
+                <span className="text-basalt-muted-foreground">
+                  {formatDurationCompact(row.totalDuration)}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </LayerCard.Body>
+    </LayerCard>
   );
 }

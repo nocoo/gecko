@@ -26,8 +26,8 @@ export function TagBadge({ name, colorKey, size = "md", className, ...props }: T
   return (
     <span
       className={cn(
-        "inline-flex min-w-0 max-w-full items-center rounded-full font-medium whitespace-nowrap",
-        size === "sm" ? "px-2 py-0.5 text-xs" : "px-2.5 py-1 text-sm",
+        "inline-flex min-w-0 max-w-full items-center rounded-basalt-full font-medium whitespace-nowrap",
+        size === "sm" ? "px-2 py-1 text-basalt-sm" : "px-3 py-1 text-basalt-base",
         className,
       )}
       title={name}

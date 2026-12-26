@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge } from "@nocoo/basalt/components/badge";
+import { Banner } from "@nocoo/basalt/components/banner";
 import { Button } from "@nocoo/basalt/components/button";
 import {
   DropdownMenu,
@@ -10,6 +11,7 @@ import {
 } from "@nocoo/basalt/components/dropdown-menu";
 import { Input } from "@nocoo/basalt/components/input";
 import { Label } from "@nocoo/basalt/components/label";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import {
   Select,
   SelectContent,
@@ -252,19 +254,19 @@ export function AiSettingsSection() {
 
   if (!loaded) {
     return (
-      <div className="rounded-2xl bg-basalt-secondary p-5">
+      <LayerCard>
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="h-5 w-5 animate-spin text-basalt-muted-foreground" />
+          <Loader2 className="size-5 animate-spin text-basalt-muted-foreground" />
         </div>
-      </div>
+      </LayerCard>
     );
   }
 
   return (
-    <div className="rounded-2xl bg-basalt-secondary p-5">
+    <LayerCard>
       <div className="mb-4 flex items-center gap-3">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-basalt-background">
-          <Bot className="h-5 w-5 text-basalt-muted-foreground" strokeWidth={1.5} />
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-well">
+          <Bot className="size-5 text-basalt-muted-foreground" strokeWidth={1.5} />
         </div>
         <div>
           <h2 className="text-sm font-medium text-basalt-foreground">AI Configuration</h2>
@@ -276,13 +278,13 @@ export function AiSettingsSection() {
 
       <div className="grid gap-4 sm:grid-cols-2">
         {/* Provider */}
-        <div>
+        <div className="space-y-2">
           <Label htmlFor="ai-provider">Provider</Label>
           <Select
             value={settings.provider || "none"}
             onValueChange={(value) => handleProviderChange(value === "none" ? "" : value)}
           >
-            <SelectTrigger id="ai-provider" className="mt-1 w-full">
+            <SelectTrigger id="ai-provider" className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -304,14 +306,14 @@ export function AiSettingsSection() {
 
         {/* Model — dropdown with presets + custom option (built-in providers) */}
         {!isCustomProvider && (
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="ai-model">Model</Label>
             {presetModels.length > 0 && !isCustomModel ? (
               <Select
                 value={presetModels.includes(settings.model) ? settings.model : CUSTOM_MODEL_VALUE}
                 onValueChange={handleModelSelect}
               >
-                <SelectTrigger id="ai-model" className="mt-1 w-full">
+                <SelectTrigger id="ai-model" className="w-full">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -324,7 +326,7 @@ export function AiSettingsSection() {
                 </SelectContent>
               </Select>
             ) : presetModels.length > 0 && isCustomModel ? (
-              <div className="mt-1 flex gap-1">
+              <div className="flex items-center gap-1">
                 <Input
                   id="ai-model"
                   value={customModelInput}
@@ -333,11 +335,11 @@ export function AiSettingsSection() {
                     setSettings((s) => ({ ...s, model: e.target.value }));
                   }}
                   placeholder="Enter model name"
-                  className="flex-1"
+                  className="min-w-0 flex-1"
                 />
                 <Button
                   variant="ghost"
-                  size="sm"
+                  size="icon"
                   aria-label="Use preset model"
                   onClick={() => {
                     modelFocusPending.current = true;
@@ -358,7 +360,6 @@ export function AiSettingsSection() {
                 value={settings.model}
                 onChange={(e) => setSettings((s) => ({ ...s, model: e.target.value }))}
                 placeholder={providerInfo?.defaultModel ?? "Select provider first"}
-                className="mt-1"
               />
             )}
           </div>
@@ -366,35 +367,33 @@ export function AiSettingsSection() {
 
         {/* Model — free text for custom provider */}
         {isCustomProvider && (
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="ai-model">Model</Label>
             <Input
               id="ai-model"
               value={settings.model}
               onChange={(e) => setSettings((s) => ({ ...s, model: e.target.value }))}
               placeholder="Enter model name"
-              className="mt-1"
             />
           </div>
         )}
 
         {/* Custom provider: Base URL */}
         {isCustomProvider && (
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="ai-base-url">Base URL</Label>
             <Input
               id="ai-base-url"
               value={settings.baseURL}
               onChange={(e) => setSettings((s) => ({ ...s, baseURL: e.target.value }))}
               placeholder="https://api.example.com/v1"
-              className="mt-1"
             />
           </div>
         )}
 
         {/* Custom provider: SDK Type */}
         {isCustomProvider && (
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="ai-sdk">SDK Protocol</Label>
             <Select
               value={settings.sdkType}
@@ -405,7 +404,7 @@ export function AiSettingsSection() {
                 }))
               }
             >
-              <SelectTrigger id="ai-sdk" className="mt-1 w-full">
+              <SelectTrigger id="ai-sdk" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -419,7 +418,7 @@ export function AiSettingsSection() {
         {/* Custom provider: Auth Type — for LLM gateways like manifest.build
             that require Authorization: Bearer instead of x-api-key. */}
         {isCustomProvider && (
-          <div>
+          <div className="space-y-2">
             <Label htmlFor="ai-auth">Auth Header</Label>
             <Select
               value={settings.authType || "apiKey"}
@@ -430,7 +429,7 @@ export function AiSettingsSection() {
                 }))
               }
             >
-              <SelectTrigger id="ai-auth" className="mt-1 w-full">
+              <SelectTrigger id="ai-auth" className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -442,7 +441,7 @@ export function AiSettingsSection() {
         )}
 
         {/* API Key */}
-        <div className="sm:col-span-2">
+        <div className="space-y-2 sm:col-span-2">
           <Label htmlFor="ai-key">API Key</Label>
           <Input
             id="ai-key"
@@ -453,7 +452,6 @@ export function AiSettingsSection() {
               setApiKeyChanged(true);
             }}
             placeholder="Enter your API key"
-            className="mt-1"
           />
         </div>
       </div>
@@ -500,7 +498,7 @@ export function AiSettingsSection() {
           </Badge>
         )}
       </div>
-    </div>
+    </LayerCard>
   );
 }
 
@@ -667,20 +665,20 @@ export function PromptTemplateSection() {
 
   if (!loaded) {
     return (
-      <div className="rounded-2xl bg-basalt-secondary p-5">
+      <LayerCard>
         <div className="flex items-center justify-center py-8">
-          <Loader2 className="h-5 w-5 animate-spin text-basalt-muted-foreground" />
+          <Loader2 className="size-5 animate-spin text-basalt-muted-foreground" />
         </div>
-      </div>
+      </LayerCard>
     );
   }
 
   return (
-    <div className="rounded-2xl bg-basalt-secondary p-5">
+    <LayerCard>
       {/* Header */}
       <div className="mb-4 flex items-center gap-3">
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-basalt-background">
-          <FileText className="h-5 w-5 text-basalt-muted-foreground" strokeWidth={1.5} />
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-well">
+          <FileText className="size-5 text-basalt-muted-foreground" strokeWidth={1.5} />
         </div>
         <div>
           <h2 className="text-sm font-medium text-basalt-foreground">Prompt Template</h2>
@@ -693,7 +691,7 @@ export function PromptTemplateSection() {
         {SECTION_META.map((meta) => (
           <div key={meta.key}>
             {/* Section header */}
-            <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+            <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <Label htmlFor={`prompt-${meta.key}`}>{meta.label}</Label>
                 <p className="text-xs text-basalt-muted-foreground">{meta.description}</p>
@@ -745,9 +743,10 @@ export function PromptTemplateSection() {
 
             {/* Warning for section4 */}
             {"warning" in meta && meta.warning && (
-              <div className="mb-1.5 flex items-start gap-1.5 rounded-md bg-amber-500/10 px-2.5 py-1.5 text-xs text-amber-600 dark:text-amber-400">
-                <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
-                <span>{meta.warning}</span>
+              <div className="mb-2">
+                <Banner tone="warning" size="sm" icon={<AlertTriangle />}>
+                  {meta.warning}
+                </Banner>
               </div>
             )}
 
@@ -778,6 +777,6 @@ export function PromptTemplateSection() {
           {saved ? "Saved" : "Save Prompt"}
         </Button>
       </div>
-    </div>
+    </LayerCard>
   );
 }

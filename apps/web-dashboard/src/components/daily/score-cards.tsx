@@ -11,6 +11,8 @@
 
 "use client";
 
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
+
 import type { DailyScores } from "@/services/daily-stats";
 
 // ---------------------------------------------------------------------------
@@ -74,7 +76,7 @@ export function getScoreColor(score: number): {
   if (score > 70) {
     return {
       text: "text-basalt-success",
-      bg: "bg-basalt-success/10",
+      bg: "bg-basalt-success-tint",
       ring: "ring-basalt-success/30",
       stroke: "hsl(var(--basalt-success))",
     };
@@ -82,16 +84,16 @@ export function getScoreColor(score: number): {
   if (score >= 40) {
     return {
       text: "text-basalt-warning",
-      bg: "bg-basalt-warning/10",
+      bg: "bg-basalt-warning-tint",
       ring: "ring-basalt-warning/30",
       stroke: "hsl(var(--basalt-warning))",
     };
   }
   return {
-    text: "text-basalt-destructive",
-    bg: "bg-basalt-destructive/10",
-    ring: "ring-basalt-destructive/30",
-    stroke: "hsl(var(--basalt-destructive))",
+    text: "text-basalt-danger",
+    bg: "bg-basalt-danger-tint",
+    ring: "ring-basalt-danger/30",
+    stroke: "hsl(var(--basalt-danger))",
   };
 }
 
@@ -151,7 +153,7 @@ function ScoreRing({
         />
       </svg>
       <span
-        className={`absolute text-base font-semibold font-display tracking-tight ${color.text}`}
+        className={`absolute text-base font-semibold font-display tracking-tight tabular-nums ${color.text}`}
       >
         {score}
       </span>
@@ -167,50 +169,55 @@ function DimensionCard({ dimension, score }: { dimension: ScoreDimension; score:
   const color = getScoreColor(score);
 
   return (
-    <div className="rounded-basalt-widget bg-basalt-secondary p-3">
-      <div className="flex items-center justify-between mb-1.5">
+    <div className="rounded-basalt-md bg-basalt-well p-3">
+      <div className="flex items-center justify-between mb-2">
         <span className="text-xs text-basalt-muted-foreground">{dimension.label}</span>
-        <span className="text-xs text-basalt-muted-foreground">
+        <span className="text-xs text-basalt-muted-foreground tabular-nums">
           {Math.round(dimension.weight * 100)}%
         </span>
       </div>
-      <div className="flex items-baseline gap-1.5">
-        <span className={`text-xl font-semibold font-display tracking-tight ${color.text}`}>
+      <div className="flex items-baseline gap-2">
+        <span
+          className={`text-xl font-semibold font-display tracking-tight tabular-nums ${color.text}`}
+        >
           {score}
         </span>
         <span className="text-xs text-basalt-muted-foreground">/ 100</span>
       </div>
-      <p className="mt-1.5 text-xs text-basalt-muted-foreground">{dimension.description}</p>
+      <p className="mt-1 text-xs text-basalt-muted-foreground">{dimension.description}</p>
     </div>
   );
 }
 
-export function ScoreCards({ scores, className = "" }: ScoreCardsProps) {
+export function ScoreCards({ scores, className }: ScoreCardsProps) {
   const overallColor = getScoreColor(scores.overall);
 
   return (
-    <div className={`rounded-basalt-card bg-basalt-secondary p-4 md:p-5 ${className}`}>
-      <h3 className="text-sm font-normal text-basalt-muted-foreground mb-3">Productivity Score</h3>
-
-      {/* Overall score */}
-      <div className="flex items-center gap-4 mb-4">
-        <ScoreRing score={scores.overall} size={72} strokeWidth={6} />
-        <div>
-          <p
-            className={`text-xl md:text-2xl font-semibold font-display tracking-tight ${overallColor.text}`}
-          >
-            {getScoreLabel(scores.overall)}
-          </p>
-          <p className="text-xs text-basalt-muted-foreground">Overall weighted score</p>
+    <LayerCard className={className}>
+      <LayerCard.Header>
+        <LayerCard.Title>Productivity Score</LayerCard.Title>
+      </LayerCard.Header>
+      <LayerCard.Body>
+        {/* Overall score */}
+        <div className="flex items-center gap-4 mb-4">
+          <ScoreRing score={scores.overall} size={72} strokeWidth={6} />
+          <div>
+            <p
+              className={`text-xl md:text-2xl font-semibold font-display tracking-tight ${overallColor.text}`}
+            >
+              {getScoreLabel(scores.overall)}
+            </p>
+            <p className="text-xs text-basalt-muted-foreground">Overall weighted score</p>
+          </div>
         </div>
-      </div>
 
-      {/* Dimension cards grid */}
-      <div className="grid grid-cols-2 gap-3">
-        {SCORE_DIMENSIONS.map((dim) => (
-          <DimensionCard key={dim.key} dimension={dim} score={scores[dim.key]} />
-        ))}
-      </div>
-    </div>
+        {/* Dimension cards grid */}
+        <div className="grid grid-cols-2 gap-3">
+          {SCORE_DIMENSIONS.map((dim) => (
+            <DimensionCard key={dim.key} dimension={dim} score={scores[dim.key]} />
+          ))}
+        </div>
+      </LayerCard.Body>
+    </LayerCard>
   );
 }

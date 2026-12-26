@@ -11,7 +11,7 @@ export default function LoadingScreen() {
     <BasaltLoadingScreen
       label="Loading Gecko"
       mark={
-        <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-basalt-secondary ring-1 ring-basalt-border p-2.5">
+        <div className="flex size-14 items-center justify-center rounded-basalt-card bg-basalt-card ring-1 ring-basalt-border p-2">
           <Image
             src="/logo-24.png"
             alt="Gecko"

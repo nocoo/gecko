@@ -1,8 +1,10 @@
 "use client";
 
+import { Banner } from "@nocoo/basalt/components/banner";
 import { Button } from "@nocoo/basalt/components/button";
 import { Input } from "@nocoo/basalt/components/input";
 import { Label } from "@nocoo/basalt/components/label";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import {
   Select,
@@ -12,6 +14,7 @@ import {
   SelectValue,
 } from "@nocoo/basalt/components/select";
 import { Separator } from "@nocoo/basalt/components/separator";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
 import { Switch } from "@nocoo/basalt/components/switch";
 import {
   AlertTriangle,
@@ -66,24 +69,30 @@ function ProfileSection({ user }: { user: MeUser | null }) {
         <h2 className="text-lg font-semibold">Profile</h2>
       </div>
 
-      <div className="rounded-2xl bg-basalt-secondary p-5 space-y-4">
-        <div className="flex items-center gap-4">
-          <div className="size-14 rounded-full bg-basalt-muted flex items-center justify-center ring-2 ring-basalt-border">
-            <User className="size-6 text-basalt-muted-foreground" />
+      <LayerCard>
+        <div className="space-y-4">
+          <div className="flex items-center gap-4">
+            <div className="size-14 rounded-basalt-full bg-basalt-well flex items-center justify-center ring-2 ring-basalt-border">
+              <User className="size-6 text-basalt-muted-foreground" />
+            </div>
+            <div>
+              <p className="font-medium">{user?.name ?? "—"}</p>
+              <p className="text-sm text-basalt-muted-foreground">Managed by Cloudflare Access</p>
+            </div>
           </div>
-          <div>
-            <p className="font-medium">{user?.name ?? "—"}</p>
-            <p className="text-sm text-basalt-muted-foreground">Managed by Cloudflare Access</p>
+
+          <Separator />
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <InfoField icon={<User className="size-4" />} label="Name" value={user?.name ?? "—"} />
+            <InfoField
+              icon={<Mail className="size-4" />}
+              label="Email"
+              value={user?.email ?? "—"}
+            />
           </div>
         </div>
-
-        <Separator />
-
-        <div className="grid gap-3 sm:grid-cols-2">
-          <InfoField icon={<User className="size-4" />} label="Name" value={user?.name ?? "—"} />
-          <InfoField icon={<Mail className="size-4" />} label="Email" value={user?.email ?? "—"} />
-        </div>
-      </div>
+      </LayerCard>
     </section>
   );
 }
@@ -99,7 +108,7 @@ function InfoField({
 }) {
   return (
     <div className="space-y-1">
-      <div className="flex items-center gap-1.5 text-basalt-muted-foreground">
+      <div className="flex items-center gap-2 text-basalt-muted-foreground">
         {icon}
         <span className="text-xs">{label}</span>
       </div>
@@ -206,54 +215,55 @@ function TimezoneSection() {
       </p>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg bg-basalt-destructive/10 px-3 py-2 text-sm text-basalt-destructive">
-          <AlertTriangle className="size-4 shrink-0" />
+        <Banner tone="danger" size="sm" icon={<AlertTriangle />}>
           {error}
-        </div>
+        </Banner>
       )}
 
-      <div className="rounded-2xl bg-basalt-secondary p-5 space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="timezone-select">Timezone</Label>
-          {loading ? (
-            <div className="h-10 rounded-md bg-basalt-muted animate-pulse" />
-          ) : (
-            <div className="flex items-center gap-2">
-              <div className="min-w-0 flex-1">
-                <Select value={timezone} onValueChange={handleChange} disabled={saving}>
-                  <SelectTrigger id="timezone-select" className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {/* If the current timezone isn't in COMMON_TIMEZONES, show it as a custom option */}
-                    {!COMMON_TIMEZONES.some((t) => t.value === timezone) && timezone && (
-                      <SelectItem value={timezone}>{timezone}</SelectItem>
-                    )}
-                    {COMMON_TIMEZONES.map((tz) => (
-                      <SelectItem key={tz.value} value={tz.value}>
-                        {tz.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+      <LayerCard>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="timezone-select">Timezone</Label>
+            {loading ? (
+              <Skeleton variant="block" height="2.5rem" />
+            ) : (
+              <div className="flex items-center gap-2">
+                <div className="min-w-0 flex-1">
+                  <Select value={timezone} onValueChange={handleChange} disabled={saving}>
+                    <SelectTrigger id="timezone-select" className="w-full">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {/* If the current timezone isn't in COMMON_TIMEZONES, show it as a custom option */}
+                      {!COMMON_TIMEZONES.some((t) => t.value === timezone) && timezone && (
+                        <SelectItem value={timezone}>{timezone}</SelectItem>
+                      )}
+                      {COMMON_TIMEZONES.map((tz) => (
+                        <SelectItem key={tz.value} value={tz.value}>
+                          {tz.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Button variant="outline" onClick={handleDetect} disabled={saving}>
+                  Detect
+                </Button>
               </div>
-              <Button variant="outline" onClick={handleDetect} disabled={saving}>
-                Detect
-              </Button>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
 
-        {/* Status */}
-        <div className="flex items-center gap-2 text-xs text-basalt-muted-foreground">
-          {saving && <span>Saving...</span>}
-          {saved && (
-            <span className="flex items-center gap-1 text-basalt-success">
-              <Check className="size-3" /> Saved
-            </span>
-          )}
+          {/* Status */}
+          <div className="flex items-center gap-2 text-xs text-basalt-muted-foreground">
+            {saving && <span>Saving...</span>}
+            {saved && (
+              <span className="flex items-center gap-1 text-basalt-success">
+                <Check className="size-3" /> Saved
+              </span>
+            )}
+          </div>
         </div>
-      </div>
+      </LayerCard>
     </section>
   );
 }
@@ -325,11 +335,11 @@ function NotificationsSection() {
           <Bell className="size-5 text-basalt-muted-foreground" strokeWidth={1.5} />
           <h2 className="text-lg font-semibold">Notifications</h2>
         </div>
-        <div className="rounded-2xl bg-basalt-secondary p-5">
+        <LayerCard>
           <div className="flex items-center justify-center py-4">
             <Loader2 className="size-5 animate-spin text-basalt-muted-foreground" />
           </div>
-        </div>
+        </LayerCard>
       </section>
     );
   }
@@ -345,82 +355,84 @@ function NotificationsSection() {
         Configure automatic analysis and email notifications for your daily reports.
       </p>
 
-      <div className="rounded-2xl bg-basalt-secondary p-5 space-y-5">
-        {/* Auto-summarize toggle */}
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-basalt-background">
-              <Sparkles className="h-5 w-5 text-basalt-muted-foreground" strokeWidth={1.5} />
-            </div>
-            <div className="min-w-0">
-              <Label htmlFor="auto-summarize">Auto-summarize</Label>
-              <p className="mt-0.5 text-xs text-basalt-muted-foreground">
-                Automatically generate AI summaries for your daily screen time.
-              </p>
-            </div>
-          </div>
-          <Switch
-            id="auto-summarize"
-            checked={settings.autoSummarize}
-            onCheckedChange={(checked) => handleSave({ autoSummarize: checked })}
-            disabled={saving}
-          />
-        </div>
-
-        <Separator />
-
-        {/* Email notifications */}
+      <LayerCard>
         <div className="space-y-4">
+          {/* Auto-summarize toggle */}
           <div className="flex items-start justify-between gap-4">
             <div className="flex items-start gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-basalt-background">
-                <Mail className="h-5 w-5 text-basalt-muted-foreground" strokeWidth={1.5} />
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-well">
+                <Sparkles className="size-5 text-basalt-muted-foreground" strokeWidth={1.5} />
               </div>
               <div className="min-w-0">
-                <Label htmlFor="email-notifications">Email notifications</Label>
-                <p className="mt-0.5 text-xs text-basalt-muted-foreground">
-                  Receive daily analysis reports via email.
+                <Label htmlFor="auto-summarize">Auto-summarize</Label>
+                <p className="mt-1 text-xs text-basalt-muted-foreground">
+                  Automatically generate AI summaries for your daily screen time.
                 </p>
               </div>
             </div>
             <Switch
-              id="email-notifications"
-              checked={settings.emailEnabled}
-              onCheckedChange={(checked) => handleSave({ emailEnabled: checked })}
+              id="auto-summarize"
+              checked={settings.autoSummarize}
+              onCheckedChange={(checked) => handleSave({ autoSummarize: checked })}
               disabled={saving}
             />
           </div>
 
-          {/* Email address input - only show when enabled */}
-          {settings.emailEnabled && (
-            <div className="ml-12 space-y-2">
-              <Label htmlFor="email-address">Email address</Label>
-              <Input
-                id="email-address"
-                type="email"
-                placeholder="your@email.com"
-                value={settings.emailAddress}
-                onChange={(e) => setSettings((s) => ({ ...s, emailAddress: e.target.value }))}
-                onBlur={() => handleSave({ emailAddress: settings.emailAddress })}
+          <Separator />
+
+          {/* Email notifications */}
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <div className="flex size-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-well">
+                  <Mail className="size-5 text-basalt-muted-foreground" strokeWidth={1.5} />
+                </div>
+                <div className="min-w-0">
+                  <Label htmlFor="email-notifications">Email notifications</Label>
+                  <p className="mt-1 text-xs text-basalt-muted-foreground">
+                    Receive daily analysis reports via email.
+                  </p>
+                </div>
+              </div>
+              <Switch
+                id="email-notifications"
+                checked={settings.emailEnabled}
+                onCheckedChange={(checked) => handleSave({ emailEnabled: checked })}
                 disabled={saving}
-                className="max-w-sm"
               />
+            </div>
+
+            {/* Email address input - only show when enabled */}
+            {settings.emailEnabled && (
+              <div className="ml-12 space-y-2">
+                <Label htmlFor="email-address">Email address</Label>
+                <Input
+                  id="email-address"
+                  type="email"
+                  placeholder="your@email.com"
+                  value={settings.emailAddress}
+                  onChange={(e) => setSettings((s) => ({ ...s, emailAddress: e.target.value }))}
+                  onBlur={() => handleSave({ emailAddress: settings.emailAddress })}
+                  disabled={saving}
+                  className="max-w-sm"
+                />
+              </div>
+            )}
+          </div>
+
+          {/* Status */}
+          {(saving || saved) && (
+            <div className="flex items-center gap-2 text-xs text-basalt-muted-foreground">
+              {saving && <span>Saving...</span>}
+              {saved && (
+                <span className="flex items-center gap-1 text-basalt-success">
+                  <Check className="size-3" /> Saved
+                </span>
+              )}
             </div>
           )}
         </div>
-
-        {/* Status */}
-        {(saving || saved) && (
-          <div className="flex items-center gap-2 text-xs text-basalt-muted-foreground">
-            {saving && <span>Saving...</span>}
-            {saved && (
-              <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
-                <Check className="size-3" /> Saved
-              </span>
-            )}
-          </div>
-        )}
-      </div>
+      </LayerCard>
     </section>
   );
 }

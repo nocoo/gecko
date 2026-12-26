@@ -35,13 +35,13 @@ describe("getScoreColor", () => {
 
   test("returns red for score = 39", () => {
     const color = getScoreColor(39);
-    expect(color.text).toContain("destructive");
-    expect(color.stroke).toBe("hsl(var(--basalt-destructive))");
+    expect(color.text).toContain("danger");
+    expect(color.stroke).toBe("hsl(var(--basalt-danger))");
   });
 
   test("returns red for score = 0", () => {
     const color = getScoreColor(0);
-    expect(color.text).toContain("destructive");
+    expect(color.text).toContain("danger");
   });
 
   test("returns red for score = 100", () => {
@@ -135,7 +135,7 @@ describe("getScoreColor boundary", () => {
 
   test("negative score returns red", () => {
     const color = getScoreColor(-10);
-    expect(color.text).toContain("destructive");
+    expect(color.text).toContain("danger");
   });
 });
 

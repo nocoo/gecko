@@ -1,10 +1,15 @@
 "use client";
 
+import { Badge } from "@nocoo/basalt/components/badge";
+import { Banner } from "@nocoo/basalt/components/banner";
 import { Button } from "@nocoo/basalt/components/button";
+import { Code } from "@nocoo/basalt/components/code";
 import { Input } from "@nocoo/basalt/components/input";
 import { Label } from "@nocoo/basalt/components/label";
+import { LayerCard } from "@nocoo/basalt/components/layer-card";
 import { PageHeader } from "@nocoo/basalt/components/page-header";
 import { Separator } from "@nocoo/basalt/components/separator";
+import { Skeleton } from "@nocoo/basalt/components/skeleton";
 import {
   AlertTriangle,
   Check,
@@ -114,8 +119,8 @@ function EndpointSection() {
   ];
 
   const methodColors: Record<string, string> = {
-    GET: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-    POST: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
+    GET: "bg-basalt-success-tint text-basalt-success",
+    POST: "bg-basalt-info-tint text-basalt-info",
   };
 
   return (
@@ -127,51 +132,50 @@ function EndpointSection() {
 
       <p className="text-sm text-basalt-muted-foreground">
         Gecko exposes two APIs. Both require a valid API key via the{" "}
-        <code className="text-xs bg-basalt-secondary px-1 py-0.5 rounded">
-          Authorization: Bearer gk_xxx
-        </code>{" "}
-        header.
+        <Code>Authorization: Bearer gk_xxx</Code> header.
       </p>
 
       <div className="space-y-4">
         {endpoints.map((ep) => (
-          <div key={ep.id} className="rounded-2xl bg-basalt-secondary p-5 space-y-3">
-            <div className="space-y-2">
-              <Label>{ep.label}</Label>
-              <p className="text-xs text-basalt-muted-foreground">{ep.description}</p>
-              <div className="flex items-center gap-2">
-                <div className="flex-1 flex items-center rounded-lg bg-basalt-background ring-1 ring-basalt-border overflow-hidden">
-                  <span
-                    className={`shrink-0 px-2.5 py-2 text-xs font-mono font-semibold ${methodColors[ep.method]}`}
+          <LayerCard key={ep.id}>
+            <div className="space-y-3">
+              <div className="space-y-2">
+                <Label>{ep.label}</Label>
+                <p className="text-xs text-basalt-muted-foreground">{ep.description}</p>
+                <div className="flex items-center gap-2">
+                  <div className="flex-1 flex items-center rounded-basalt-md bg-basalt-background ring-1 ring-basalt-border overflow-hidden">
+                    <span
+                      className={`shrink-0 px-3 py-2 text-xs font-mono font-semibold ${methodColors[ep.method]}`}
+                    >
+                      {ep.method}
+                    </span>
+                    <code className="flex-1 px-3 py-2 text-xs font-mono break-all select-all">
+                      {baseUrl}
+                      {ep.path}
+                    </code>
+                  </div>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={`Copy ${ep.label} endpoint`}
+                    onClick={() => copy(`${baseUrl}${ep.path}`, ep.id)}
                   >
-                    {ep.method}
-                  </span>
-                  <code className="flex-1 px-3 py-2 text-xs font-mono break-all select-all">
-                    {baseUrl}
-                    {ep.path}
-                  </code>
+                    {copiedId === ep.id ? <Check /> : <Copy />}
+                  </Button>
                 </div>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  aria-label={`Copy ${ep.label} endpoint`}
-                  onClick={() => copy(`${baseUrl}${ep.path}`, ep.id)}
-                >
-                  {copiedId === ep.id ? <Check /> : <Copy />}
-                </Button>
               </div>
-            </div>
 
-            {/* Collapsible response example */}
-            <details className="group">
-              <summary className="cursor-pointer text-xs font-medium text-basalt-muted-foreground hover:text-basalt-foreground transition-colors select-none">
-                Example response
-              </summary>
-              <pre className="mt-2 max-h-60 overflow-auto rounded-lg bg-basalt-background p-3 text-xs font-mono ring-1 ring-basalt-border whitespace-pre-wrap">
-                {ep.response}
-              </pre>
-            </details>
-          </div>
+              {/* Collapsible response example */}
+              <details className="group">
+                <summary className="cursor-pointer text-xs font-medium text-basalt-muted-foreground hover:text-basalt-foreground transition-colors select-none">
+                  Example response
+                </summary>
+                <pre className="mt-2 max-h-60 overflow-auto rounded-basalt-md bg-basalt-background p-3 text-xs font-mono ring-1 ring-basalt-border whitespace-pre-wrap">
+                  {ep.response}
+                </pre>
+              </details>
+            </div>
+          </LayerCard>
         ))}
       </div>
     </section>
@@ -306,109 +310,111 @@ function ApiKeysSection({
       </p>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg bg-basalt-destructive/10 px-3 py-2 text-sm text-basalt-destructive">
-          <AlertTriangle className="size-4 shrink-0" />
+        <Banner tone="danger" size="sm" icon={<AlertTriangle />}>
           {error}
-        </div>
+        </Banner>
       )}
 
       {/* Create new key */}
-      <div className="rounded-2xl bg-basalt-secondary p-5 space-y-4">
-        <Label htmlFor="new-key-name">Create New Key</Label>
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-          <Input
-            id="new-key-name"
-            className="min-w-0 flex-1"
-            placeholder="Key name (e.g. Shortcuts, n8n)"
-            value={newKeyName}
-            onChange={(e) => setNewKeyName(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && handleCreate()}
-            disabled={creating}
-          />
-          <Button onClick={handleCreate} disabled={creating || !newKeyName.trim()}>
-            {creating ? <Loader2 className="animate-spin" /> : <Plus />}
-            Create
-          </Button>
+      <LayerCard>
+        <div className="space-y-4">
+          <Label htmlFor="new-key-name">Create New Key</Label>
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+            <Input
+              id="new-key-name"
+              className="min-w-0 flex-1"
+              placeholder="Key name (e.g. Shortcuts, n8n)"
+              value={newKeyName}
+              onChange={(e) => setNewKeyName(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && handleCreate()}
+              disabled={creating}
+            />
+            <Button onClick={handleCreate} disabled={creating || !newKeyName.trim()}>
+              {creating ? <Loader2 className="animate-spin" /> : <Plus />}
+              Create
+            </Button>
+          </div>
         </div>
-      </div>
+      </LayerCard>
 
       {/* Key list */}
       {loading ? (
         <div className="space-y-2">
           {[1, 2].map((i) => (
-            <div key={i} className="h-16 rounded-xl bg-basalt-muted animate-pulse" />
+            <Skeleton key={i} variant="block" />
           ))}
         </div>
       ) : keys.length === 0 ? (
-        <div className="rounded-[var(--basalt-radius-card)] bg-basalt-secondary py-8 text-center">
-          <p className="text-sm text-basalt-muted-foreground">
-            No API keys yet. Create one to get started.
-          </p>
-        </div>
+        <LayerCard>
+          <LayerCard.Empty
+            icon={<Key strokeWidth={1.5} />}
+            title="No API keys yet"
+            description="Create one to get started."
+          />
+        </LayerCard>
       ) : (
         <div className="space-y-2">
           {keys.map((k) => (
-            <div
-              key={k.id}
-              className="flex items-center gap-3 rounded-xl bg-basalt-background px-4 py-3 ring-1 ring-basalt-border"
-            >
-              <Key className="size-4 text-basalt-muted-foreground shrink-0" />
-              <div className="flex-1 min-w-0">
-                {editingId === k.id ? (
-                  <div className="flex items-center gap-2">
-                    <Input
-                      value={editName}
-                      onChange={(e) => setEditName(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter") handleRename(k.id);
-                        if (e.key === "Escape") cancelEditing();
-                      }}
-                      autoFocus
-                      disabled={renaming}
-                    />
+            <LayerCard key={k.id} padding="sm">
+              <div className="flex items-center gap-3">
+                <Key className="size-4 text-basalt-muted-foreground shrink-0" />
+                <div className="flex-1 min-w-0">
+                  {editingId === k.id ? (
+                    <div className="flex items-center gap-2">
+                      <Input
+                        value={editName}
+                        onChange={(e) => setEditName(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") handleRename(k.id);
+                          if (e.key === "Escape") cancelEditing();
+                        }}
+                        autoFocus
+                        disabled={renaming}
+                      />
+                      <Button
+                        aria-label="Save key name"
+                        variant="outline"
+                        size="icon"
+                        onClick={() => handleRename(k.id)}
+                        disabled={renaming || !editName.trim()}
+                      >
+                        {renaming ? <Loader2 className="animate-spin" /> : <Check />}
+                      </Button>
+                    </div>
+                  ) : (
+                    <>
+                      <p className="text-sm font-medium truncate">{k.name}</p>
+                      <p className="text-xs text-basalt-muted-foreground">
+                        Created {formatRelativeTime(k.createdAt)}
+                        {k.lastUsed && (
+                          <span className="ml-2">· Last used {formatRelativeTime(k.lastUsed)}</span>
+                        )}
+                      </p>
+                    </>
+                  )}
+                </div>
+                {editingId !== k.id && (
+                  <div className="flex items-center gap-1 shrink-0">
                     <Button
-                      aria-label="Save key name"
-                      variant="outline"
+                      variant="ghost"
                       size="icon"
-                      onClick={() => handleRename(k.id)}
-                      disabled={renaming || !editName.trim()}
+                      onClick={() => startEditing(k)}
+                      title="Rename"
                     >
-                      {renaming ? <Loader2 className="animate-spin" /> : <Check />}
+                      <Pencil />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      onClick={() => setDeleteTarget(k)}
+                      title="Delete"
+                    >
+                      <Trash2 />
                     </Button>
                   </div>
-                ) : (
-                  <>
-                    <p className="text-sm font-medium truncate">{k.name}</p>
-                    <p className="text-xs text-basalt-muted-foreground">
-                      Created {formatRelativeTime(k.createdAt)}
-                      {k.lastUsed && (
-                        <span className="ml-2">· Last used {formatRelativeTime(k.lastUsed)}</span>
-                      )}
-                    </p>
-                  </>
                 )}
               </div>
-              {editingId !== k.id && (
-                <div className="flex items-center gap-1 shrink-0">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => startEditing(k)}
-                    title="Rename"
-                  >
-                    <Pencil />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={() => setDeleteTarget(k)}
-                    title="Delete"
-                  >
-                    <Trash2 />
-                  </Button>
-                </div>
-              )}
-            </div>
+            </LayerCard>
           ))}
         </div>
       )}
@@ -428,12 +434,12 @@ function ApiKeysSection({
             </DialogDescription>
           </DialogHeader>
 
-          <div className="flex items-center gap-2 py-2">
-            <code className="flex-1 rounded-lg bg-basalt-secondary px-3 py-2 text-xs font-mono break-all select-all">
+          <div className="flex items-center gap-2">
+            <code className="flex-1 rounded-basalt-md bg-basalt-well px-3 py-2 text-xs font-mono break-all select-all">
               {revealedKey}
             </code>
             <Button
-              variant="outline"
+              variant="ghost"
               size="icon"
               aria-label="Copy API key"
               onClick={() => revealedKey && copy(revealedKey, "revealed-key")}
@@ -528,77 +534,70 @@ function TestSection() {
 
       <p className="text-sm text-basalt-muted-foreground">
         Send a test request to the snapshot endpoint. Paste one of your API keys below — it will be
-        sent as the{" "}
-        <code className="text-xs bg-basalt-secondary px-1 py-0.5 rounded">Authorization</code>{" "}
-        header.
+        sent as the <Code>Authorization</Code> header.
       </p>
 
       {error && (
-        <div className="flex items-center gap-2 rounded-lg bg-basalt-destructive/10 px-3 py-2 text-sm text-basalt-destructive">
-          <AlertTriangle className="size-4 shrink-0" />
+        <Banner tone="danger" size="sm" icon={<AlertTriangle />}>
           {error}
-        </div>
+        </Banner>
       )}
 
-      <div className="rounded-2xl bg-basalt-secondary p-5 space-y-4">
-        <div className="space-y-2">
-          <Label htmlFor="test-api-key">API Key</Label>
-          <Input
-            id="test-api-key"
-            type="password"
-            placeholder="gk_..."
-            value={apiKey}
-            onChange={(e) => setApiKey(e.target.value)}
-          />
-        </div>
-
-        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-end">
-          <div className="space-y-2 min-w-0 flex-1">
-            <Label htmlFor="test-date">Date</Label>
+      <LayerCard>
+        <div className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="test-api-key">API Key</Label>
             <Input
-              id="test-date"
-              type="date"
-              value={selectedDate}
-              onChange={(e) => setSelectedDate(e.target.value)}
+              id="test-api-key"
+              type="password"
+              placeholder="gk_..."
+              value={apiKey}
+              onChange={(e) => setApiKey(e.target.value)}
             />
           </div>
-          <Button onClick={handleTest} disabled={testing || !selectedDate || !apiKey.trim()}>
-            {testing ? <Loader2 className="animate-spin" /> : <Play />}
-            Send Request
-          </Button>
-        </div>
 
-        {result && (
-          <div className="space-y-2">
-            <div className="flex items-center gap-3">
-              <span
-                className={`rounded px-2 py-0.5 text-xs font-mono font-semibold ${
-                  result.status >= 200 && result.status < 300
-                    ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                    : "bg-basalt-destructive/10 text-basalt-destructive"
-                }`}
-              >
-                {result.status}
-              </span>
-              <span className="text-xs text-basalt-muted-foreground tabular-nums">
-                {result.durationMs}ms
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => resultJson && copy(resultJson, "test-result")}
-                className="ml-auto"
-              >
-                {copiedId === "test-result" ? <Check /> : <Copy />}
-                Copy
-              </Button>
+          <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-end">
+            <div className="space-y-2 min-w-0 flex-1">
+              <Label htmlFor="test-date">Date</Label>
+              <Input
+                id="test-date"
+                type="date"
+                value={selectedDate}
+                onChange={(e) => setSelectedDate(e.target.value)}
+              />
             </div>
-            <pre className="max-h-80 overflow-auto rounded-lg bg-basalt-background p-3 text-xs font-mono ring-1 ring-basalt-border">
-              {resultJson}
-            </pre>
+            <Button onClick={handleTest} disabled={testing || !selectedDate || !apiKey.trim()}>
+              {testing ? <Loader2 className="animate-spin" /> : <Play />}
+              Send Request
+            </Button>
           </div>
-        )}
-      </div>
+
+          {result && (
+            <div className="space-y-2">
+              <div className="flex items-center gap-3">
+                <Badge tone={result.status >= 200 && result.status < 300 ? "success" : "danger"}>
+                  <span className="font-mono">{result.status}</span>
+                </Badge>
+                <span className="text-xs text-basalt-muted-foreground tabular-nums">
+                  {result.durationMs}ms
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => resultJson && copy(resultJson, "test-result")}
+                  className="ml-auto"
+                >
+                  {copiedId === "test-result" ? <Check /> : <Copy />}
+                  Copy
+                </Button>
+              </div>
+              <pre className="max-h-80 overflow-auto rounded-basalt-md bg-basalt-background p-3 text-xs font-mono ring-1 ring-basalt-border">
+                {resultJson}
+              </pre>
+            </div>
+          )}
+        </div>
+      </LayerCard>
     </section>
   );
 }
