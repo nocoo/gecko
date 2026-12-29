@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.10] - 2026-12-29
+
+### Performance
+- **live**: short-circuit `GET /api/live` in `worker-entry.ts` before `vinext/server/app-router-entry` to eliminate SSR router overhead on liveness probes
+
+### Changed
+- **live**: align `/api/live` with `system1-live` B2 (shared 2,000 ms deadline on `SELECT 1 AS ok`, explicit missing-`DB` `503` with `status: "down"` and `checks.db`, `X-Robots-Tag: noindex`, `X-Content-Type-Options: nosniff`, no raw error leak, structured `console.error` only on failure)
+- **ui**: migrate bare collapsible buttons and daily/session cards to `@nocoo/basalt` `^3.10.0` primitives
+
+### Security
+- **deps**: override `es-toolkit` to `^1.53.1` (`1.54.0`) for `GHSA-mc5p-3gj7-h877`
+
+### Maintenance
+- **deps**: bump `next` to `16.5.3`, `@nocoo/basalt` to `^3.10.0`, and `nocoo/base-ci` to `v2026.29`
+
 ## [2.0.9] - 2026-12-20
 
 ### Fixed
