@@ -11,9 +11,14 @@ describe("API surface", () => {
   test("GET /api/live is public and reports d1", async () => {
     const res = await api("/api/live");
     expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("application/json; charset=utf-8");
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    expect(res.headers.get("x-robots-tag")).toBe("noindex");
+    expect(res.headers.get("x-content-type-options")).toBe("nosniff");
     const body = await res.json();
     expect(body.storage).toBe("d1");
     expect(body.status).toBe("ok");
+    expect(body.checks).toEqual({ db: "ok" });
   });
 
   test("GET /api/me requires Access JWT", async () => {

@@ -26,6 +26,7 @@ Docs: [README](README.md) · [English](docs/README.en.md) · [Docs](docs/README.
 - Wire prod schedulers into bundled route startup (vinext dev instrumentation is skipped in prod); rebuild native SQLite deps after Node upgrades.
 - Preserve intentional React effect triggers (e.g. `pathname`); never drop a trigger or apply unsafe exhaustive-deps autofixes.
 - Sync versions across root & web `package.json`, `apps/mac-client/project.yml` (`MARKETING_VERSION`), `AboutView.swift`, and `Gecko.xcodeproj`.
+- For `/api/live` and monitoring setup, use `system1-live` (`B2` required D1; `worker-entry.ts` short-circuits `GET /api/live` before Vinext).
 - Releases/deploys need authorization; check `main` ruleset before `bun run release` and verify SHA CI/Release, `/api/live`, and Cron `0 * * * *`.
 
 ## Quality Exceptions

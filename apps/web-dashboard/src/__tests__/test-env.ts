@@ -57,6 +57,11 @@ class ScriptedStatement {
     return new ScriptedStatement(this.db, this.sql, params);
   }
 
+  first<T = unknown>(): Promise<T | null> {
+    const result = this.db.exec(this.sql, this.params);
+    return Promise.resolve((result.results[0] as T | undefined) ?? null);
+  }
+
   all(): Promise<D1Result> {
     return Promise.resolve(this.db.exec(this.sql, this.params));
   }

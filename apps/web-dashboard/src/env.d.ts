@@ -13,6 +13,7 @@ interface D1Result<T = unknown> {
 
 interface D1PreparedStatement {
   bind(...values: unknown[]): D1PreparedStatement;
+  first<T = unknown>(): Promise<T | null>;
   all<T = unknown>(): Promise<D1Result<T>>;
   run<T = unknown>(): Promise<D1Result<T>>;
 }
