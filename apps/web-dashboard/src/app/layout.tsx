@@ -30,18 +30,32 @@ export const viewport: Viewport = {
   ],
 };
 
+const HEXLY_ICON_BASE = "https://hexly.ai/api/projects/nocoo/gecko";
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://gecko.hexly.ai"),
   title: "gecko - Screen Time Dashboard",
   description: "Personal screen time tracking and focus analytics",
+  appleWebApp: {
+    capable: true,
+    title: "Gecko",
+    statusBarStyle: "default",
+  },
+  icons: {
+    icon: [
+      { url: `${HEXLY_ICON_BASE}/favicon.ico`, sizes: "any" },
+      { url: `${HEXLY_ICON_BASE}/favicon-32.png`, sizes: "32x32", type: "image/png" },
+    ],
+    apple: [
+      { url: `${HEXLY_ICON_BASE}/apple-touch-icon.png`, sizes: "180x180", type: "image/png" },
+    ],
+  },
   openGraph: {
     title: "gecko - Screen Time Dashboard",
     description: "Personal screen time tracking and focus analytics",
     type: "website",
     // opengraph-image.png in src/app/ is auto-discovered by Next.js
   },
-  // icon.png, apple-icon.png, favicon.ico in src/app/ are auto-discovered
-  // by Next.js file-based metadata convention — no manual <link> tags needed.
 };
 
 export default function RootLayout({
@@ -52,6 +66,8 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Cloudflare Access (ARCH-04): explicit credentialed manifest link; metadata.manifest omitted */}
+        <link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
         {/* Blocking script: apply dark/light class and data-mode before first paint to prevent FOUC */}
         <script
           // eslint-disable-next-line react/no-danger -- static inline theme bootstrap avoids pre-hydration FOUC

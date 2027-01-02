@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.12] - 2027-01-02
+
+### Added
+- **pwa**: standardize standalone PWA & mobile home-screen setup per `system1-pwa` (`public/manifest.webmanifest` with `display: "standalone"` and `short_name: "Gecko"`, `public/_headers` manifest MIME/cache headers, `appleWebApp` metadata, explicit `<link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />` for Cloudflare Access ARCH-04 without `metadata.manifest`, and `hexly.ai` stable icon proxy URLs replacing local `src/app/{apple-icon.png,icon.png,favicon.ico}`)
+
 ## [2.0.11] - 2027-01-02
 
 ### Changed
