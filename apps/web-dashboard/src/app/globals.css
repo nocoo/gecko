@@ -28,6 +28,13 @@
   * {
     @apply border-basalt-border;
   }
+  html {
+    background-color: hsl(var(--basalt-background));
+  }
+  html,
+  body {
+    min-height: 100%;
+  }
   body {
     @apply bg-basalt-background text-basalt-foreground font-basalt-sans;
   }

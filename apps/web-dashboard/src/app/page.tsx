@@ -178,14 +178,14 @@ export default function DashboardPage() {
 
       {/* Charts row */}
       {loading ? (
-        <div className="grid gap-4 lg:grid-cols-5">
-          <ChartSkeleton className="lg:col-span-3" />
-          <ChartSkeleton className="lg:col-span-2" />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+          <ChartSkeleton className="min-w-0 lg:col-span-3" />
+          <ChartSkeleton className="min-w-0 lg:col-span-2" />
         </div>
       ) : hasData ? (
-        <div className="grid gap-4 lg:grid-cols-5">
-          <DailyChart timeline={timeline} className="lg:col-span-3" />
-          <AppDonut apps={stats.topApps} className="lg:col-span-2" />
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+          <DailyChart timeline={timeline} className="min-w-0 lg:col-span-3" />
+          <AppDonut apps={stats.topApps} className="min-w-0 lg:col-span-2" />
         </div>
       ) : null}
 

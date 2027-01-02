@@ -205,7 +205,7 @@ function TagsSection({
         </Banner>
       )}
 
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <TagsIcon className="size-4 text-basalt-muted-foreground" strokeWidth={1.5} />
           <h2 className="text-sm font-medium text-basalt-muted-foreground">Your Tags</h2>
@@ -363,7 +363,7 @@ function TagsSection({
 function TagRow({ tag, onEdit, onDelete }: { tag: Tag; onEdit: () => void; onDelete: () => void }) {
   return (
     <LayerCard>
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <TagBadge name={tag.name} />
         <div className="flex items-center gap-1 shrink-0">
           <Button variant="ghost" size="icon" aria-label={`Edit ${tag.name}`} onClick={onEdit}>

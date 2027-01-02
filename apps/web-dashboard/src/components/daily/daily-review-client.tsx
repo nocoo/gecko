@@ -277,7 +277,7 @@ function DateNavigator({
   );
 
   return (
-    <div className="flex items-center gap-2">
+    <div className="flex min-w-0 max-w-full items-center gap-2">
       <Button
         variant="ghost"
         size="icon"
@@ -294,7 +294,7 @@ function DateNavigator({
             <span>{formatDateDisplay(date)}</span>
           </Button>
         </PopoverTrigger>
-        <PopoverContent align="end">
+        <PopoverContent align="end" className="max-w-[calc(100vw-1rem)]">
           <CalendarPicker
             mode="single"
             selected={dateToObj(date)}
@@ -380,7 +380,7 @@ function ModelDetailsCard({ ai }: { ai: AnalyzeResponse }) {
           {items.map((item) => (
             <div
               key={item.label}
-              className="flex items-center gap-2 rounded-basalt-md bg-basalt-well px-3 py-2"
+              className="flex min-w-0 items-center gap-2 rounded-basalt-md bg-basalt-well px-3 py-2"
             >
               <item.icon
                 className="size-3.5 text-basalt-muted-foreground shrink-0"
@@ -581,7 +581,7 @@ function AiAnalysisPanel({
               <div className="space-y-2">
                 {ai.result.timeSegments.map((seg, i) => (
                   <div key={i} className="rounded-basalt-md bg-basalt-well px-3 py-2">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
                       <Clock
                         className="size-3.5 text-basalt-muted-foreground shrink-0"
                         strokeWidth={1.5}
@@ -604,7 +604,7 @@ function AiAnalysisPanel({
           {ai.result.summary && (
             <div className="pt-3 border-t border-basalt-border/50">
               <h4 className="text-xs text-basalt-muted-foreground mb-2">Summary</h4>
-              <div className="prose prose-sm max-w-none text-sm leading-relaxed text-basalt-foreground [&_h1]:text-base [&_h1]:font-semibold [&_h2]:text-sm [&_h2]:font-semibold [&_h3]:text-sm [&_h3]:font-medium [&_p]:mb-2 [&_p]:last:mb-0 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_code]:rounded-basalt-xs [&_code]:bg-basalt-well [&_code]:px-1 [&_code]:text-xs">
+              <div className="prose prose-sm max-w-none break-words text-sm leading-relaxed text-basalt-foreground [&_h1]:text-base [&_h1]:font-semibold [&_h2]:text-sm [&_h2]:font-semibold [&_h3]:text-sm [&_h3]:font-medium [&_p]:mb-2 [&_p]:last:mb-0 [&_ul]:list-disc [&_ul]:pl-4 [&_ol]:list-decimal [&_ol]:pl-4 [&_li]:mb-1 [&_strong]:font-semibold [&_em]:italic [&_code]:rounded-basalt-xs [&_code]:bg-basalt-well [&_code]:px-1 [&_code]:text-xs [&_pre]:overflow-x-auto">
                 <Markdown>{ai.result.summary}</Markdown>
               </div>
             </div>
@@ -783,12 +783,12 @@ export function DailyReviewClient({ date }: { date: string }) {
 
       {/* Loading skeleton */}
       {loading && (
-        <div className="grid gap-4 lg:grid-cols-5">
-          <div className="lg:col-span-3 space-y-4">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
+          <div className="min-w-0 lg:col-span-3 space-y-4">
             <LoadingSkeleton height="h-52" />
             <LoadingSkeleton height="h-72" />
           </div>
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <LoadingSkeleton height="h-52" />
           </div>
         </div>
@@ -807,9 +807,9 @@ export function DailyReviewClient({ date }: { date: string }) {
 
       {/* Main content */}
       {!loading && hasData && (
-        <div className="grid gap-4 lg:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-5">
           {/* Left: Scores + Gantt */}
-          <div className="lg:col-span-3 space-y-4">
+          <div className="min-w-0 lg:col-span-3 space-y-4">
             <ScoreCards scores={data.stats.scores} />
             <GanttChart
               sessions={data.stats.sessions}
@@ -819,7 +819,7 @@ export function DailyReviewClient({ date }: { date: string }) {
           </div>
 
           {/* Right: AI Analysis */}
-          <div className="lg:col-span-2">
+          <div className="min-w-0 lg:col-span-2">
             <AiAnalysisPanel
               ai={ai}
               loading={aiLoading}

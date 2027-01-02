@@ -565,7 +565,7 @@ function PullWebhookSection() {
                 <div className="space-y-2">
                   <Label>Webhook URL</Label>
                   <div className="flex items-center gap-2">
-                    <code className="flex-1 rounded-basalt-md bg-basalt-background px-3 py-2 text-xs font-mono break-all select-all ring-1 ring-basalt-border">
+                    <code className="min-w-0 flex-1 rounded-basalt-md bg-basalt-background px-3 py-2 text-xs font-mono break-all select-all ring-1 ring-basalt-border">
                       {webhookUrl}
                     </code>
                     <Button
@@ -583,13 +583,13 @@ function PullWebhookSection() {
                 <div className="space-y-2">
                   <Label>Webhook Key</Label>
                   <div className="flex items-center gap-2">
-                    <code className="flex-1 rounded-basalt-md bg-basalt-background px-3 py-2 text-xs font-mono break-all ring-1 ring-basalt-border text-basalt-muted-foreground">
+                    <code className="min-w-0 flex-1 rounded-basalt-md bg-basalt-background px-3 py-2 text-xs font-mono break-all ring-1 ring-basalt-border text-basalt-muted-foreground">
                       {maskedKey}
                     </code>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <Button
                     variant="outline"
                     size="sm"
@@ -629,7 +629,7 @@ function PullWebhookSection() {
             <div className="space-y-2">
               <Label>Webhook URL</Label>
               <div className="flex items-center gap-2">
-                <code className="flex-1 rounded-basalt-md bg-basalt-well px-3 py-2 text-xs font-mono break-all select-all">
+                <code className="min-w-0 flex-1 rounded-basalt-md bg-basalt-well px-3 py-2 text-xs font-mono break-all select-all">
                   {webhookUrl}
                 </code>
                 <Button
@@ -645,7 +645,7 @@ function PullWebhookSection() {
             <div className="space-y-2">
               <Label>Webhook Key</Label>
               <div className="flex items-center gap-2">
-                <code className="flex-1 rounded-basalt-md bg-basalt-well px-3 py-2 text-xs font-mono break-all select-all">
+                <code className="min-w-0 flex-1 rounded-basalt-md bg-basalt-well px-3 py-2 text-xs font-mono break-all select-all">
                   {revealedKey}
                 </code>
                 <Button

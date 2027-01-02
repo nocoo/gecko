@@ -268,7 +268,7 @@ export function AiSettingsSection() {
         <div className="flex size-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-well">
           <Bot className="size-5 text-basalt-muted-foreground" strokeWidth={1.5} />
         </div>
-        <div>
+        <div className="min-w-0">
           <h2 className="text-sm font-medium text-basalt-foreground">AI Configuration</h2>
           <p className="text-xs text-basalt-muted-foreground">
             Configure LLM provider for AI-powered features.
@@ -276,9 +276,9 @@ export function AiSettingsSection() {
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {/* Provider */}
-        <div className="space-y-2">
+        <div className="min-w-0 space-y-2">
           <Label htmlFor="ai-provider">Provider</Label>
           <Select
             value={settings.provider || "none"}
@@ -306,7 +306,7 @@ export function AiSettingsSection() {
 
         {/* Model — dropdown with presets + custom option (built-in providers) */}
         {!isCustomProvider && (
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <Label htmlFor="ai-model">Model</Label>
             {presetModels.length > 0 && !isCustomModel ? (
               <Select
@@ -367,7 +367,7 @@ export function AiSettingsSection() {
 
         {/* Model — free text for custom provider */}
         {isCustomProvider && (
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <Label htmlFor="ai-model">Model</Label>
             <Input
               id="ai-model"
@@ -380,7 +380,7 @@ export function AiSettingsSection() {
 
         {/* Custom provider: Base URL */}
         {isCustomProvider && (
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <Label htmlFor="ai-base-url">Base URL</Label>
             <Input
               id="ai-base-url"
@@ -393,7 +393,7 @@ export function AiSettingsSection() {
 
         {/* Custom provider: SDK Type */}
         {isCustomProvider && (
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <Label htmlFor="ai-sdk">SDK Protocol</Label>
             <Select
               value={settings.sdkType}
@@ -418,7 +418,7 @@ export function AiSettingsSection() {
         {/* Custom provider: Auth Type — for LLM gateways like manifest.build
             that require Authorization: Bearer instead of x-api-key. */}
         {isCustomProvider && (
-          <div className="space-y-2">
+          <div className="min-w-0 space-y-2">
             <Label htmlFor="ai-auth">Auth Header</Label>
             <Select
               value={settings.authType || "apiKey"}
@@ -441,7 +441,7 @@ export function AiSettingsSection() {
         )}
 
         {/* API Key */}
-        <div className="space-y-2 sm:col-span-2">
+        <div className="min-w-0 space-y-2 sm:col-span-2">
           <Label htmlFor="ai-key">API Key</Label>
           <Input
             id="ai-key"
@@ -680,7 +680,7 @@ export function PromptTemplateSection() {
         <div className="flex size-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-well">
           <FileText className="size-5 text-basalt-muted-foreground" strokeWidth={1.5} />
         </div>
-        <div>
+        <div className="min-w-0">
           <h2 className="text-sm font-medium text-basalt-foreground">Prompt Template</h2>
           <p className="text-xs text-basalt-muted-foreground">Customize the AI analysis prompt.</p>
         </div>
@@ -692,11 +692,11 @@ export function PromptTemplateSection() {
           <div key={meta.key}>
             {/* Section header */}
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-              <div>
+              <div className="min-w-0">
                 <Label htmlFor={`prompt-${meta.key}`}>{meta.label}</Label>
                 <p className="text-xs text-basalt-muted-foreground">{meta.description}</p>
               </div>
-              <div className="flex shrink-0 items-center gap-1">
+              <div className="flex flex-wrap items-center gap-1">
                 {/* Per-section reset — only show when content differs from default */}
                 {sections[meta.key] !== meta.default && (
                   <Button variant="ghost" size="sm" onClick={() => handleResetSection(meta.key)}>
