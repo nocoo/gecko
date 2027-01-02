@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
 
+## [2.0.11] - 2027-01-02
+
+### Changed
+- **ui**: upgrade `@nocoo/basalt` to `^3.10.5`, configure Next.js `viewportFit: "cover"` and light/dark `themeColor` (`#f2f2f2` / `#131313`) with L0 root `html` background and `min-height: 100%`
+- **ui**: align `AppShell` with Basalt 3.10.5 responsive layout (`hidden md:flex` desktop rail, persistent `SidebarDrawer`, `AppHeaderMenuButton className="md:hidden"`, `titleAs="span"`, direct `ContentIsland` child of `AppMain`, single root `<Toaster />`)
+- **ui**: add explicit `grid-cols-1` + `min-w-0` across responsive grids, migrate native API response `<details>` to Basalt `Collapsible`, and harden mobile Safari wrapping across dashboard, sessions, daily review, apps, integrations, and settings pages
+
+### Security
+- **deps**: bump `ws` override to `^8.23.4` to resolve `GHSA-25qv-j4h4-x525`, `GHSA-8862-65x6-997w`, `GHSA-rx28-c24h-x234`, and `GHSA-w7p6-25gg-jppr`
+
 ## [2.0.10] - 2026-12-29
 
 ### Performance
