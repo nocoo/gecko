@@ -256,13 +256,13 @@ function SessionRow({
 
               {/* App name + window title */}
               <span className="flex-1 min-w-0">
-                <span className="flex items-center gap-2">
-                  <span className="text-sm font-medium">{session.appName}</span>
+                <span className="flex min-w-0 items-center gap-2">
+                  <span className="truncate text-sm font-medium">{session.appName}</span>
                   {session.isFullScreen && (
-                    <Maximize className="size-3 text-basalt-muted-foreground" />
+                    <Maximize className="size-3 shrink-0 text-basalt-muted-foreground" />
                   )}
                   {session.isMinimized && (
-                    <Minimize className="size-3 text-basalt-muted-foreground" />
+                    <Minimize className="size-3 shrink-0 text-basalt-muted-foreground" />
                   )}
                 </span>
                 <span className="block text-xs text-basalt-muted-foreground truncate">
@@ -288,7 +288,7 @@ function SessionRow({
           <LayerCard.Body>
             <div className="space-y-2 text-sm">
               <DetailRow label="Time">
-                <Clock className="size-3.5 mr-1" />
+                <Clock className="size-3.5 shrink-0 mr-1" />
                 {formatDateTime(new Date(session.startTime * 1000))}
                 {" — "}
                 {formatDateTime(new Date(session.endTime * 1000))}
@@ -302,10 +302,10 @@ function SessionRow({
                     href={session.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-basalt-primary hover:underline truncate max-w-sm"
+                    className="inline-flex min-w-0 max-w-full items-center gap-1 text-basalt-primary hover:underline sm:max-w-sm"
                   >
                     <Globe className="size-3.5 shrink-0" />
-                    {session.url}
+                    <span className="truncate">{session.url}</span>
                     <ExternalLink className="size-3 shrink-0" />
                   </a>
                 </DetailRow>
@@ -323,7 +323,7 @@ function SessionRow({
 
               {session.bundleId && (
                 <DetailRow label="Bundle ID">
-                  <Code>{session.bundleId}</Code>
+                  <Code className="break-all">{session.bundleId}</Code>
                 </DetailRow>
               )}
 
@@ -346,7 +346,9 @@ function DetailRow({ label, children }: { label: string; children: React.ReactNo
       <span className="text-xs leading-5 text-basalt-muted-foreground w-16 shrink-0 text-right">
         {label}
       </span>
-      <div className="flex items-center text-sm leading-5 min-w-0">{children}</div>
+      <div className="flex min-w-0 flex-1 flex-wrap items-center text-sm leading-5 break-words">
+        {children}
+      </div>
     </div>
   );
 }
@@ -438,9 +440,9 @@ function SessionsSkeleton() {
             <Skeleton variant="circle" width="0.75rem" height="0.75rem" />
 
             {/* Content */}
-            <div className="flex-1 space-y-2">
-              <Skeleton width="8rem" height="1rem" />
-              <Skeleton width="12rem" height="0.75rem" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <Skeleton width="8rem" height="1rem" className="max-w-full" />
+              <Skeleton width="12rem" height="0.75rem" className="max-w-full" />
             </div>
 
             {/* Duration */}

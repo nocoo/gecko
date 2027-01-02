@@ -169,8 +169,8 @@ function DimensionCard({ dimension, score }: { dimension: ScoreDimension; score:
   const color = getScoreColor(score);
 
   return (
-    <div className="rounded-basalt-md bg-basalt-well p-3">
-      <div className="flex items-center justify-between mb-2">
+    <div className="min-w-0 rounded-basalt-md bg-basalt-well p-3">
+      <div className="flex items-center justify-between gap-2 mb-2">
         <span className="text-xs text-basalt-muted-foreground">{dimension.label}</span>
         <span className="text-xs text-basalt-muted-foreground tabular-nums">
           {Math.round(dimension.weight * 100)}%
@@ -201,7 +201,7 @@ export function ScoreCards({ scores, className }: ScoreCardsProps) {
         {/* Overall score */}
         <div className="flex items-center gap-4 mb-4">
           <ScoreRing score={scores.overall} size={72} strokeWidth={6} />
-          <div>
+          <div className="min-w-0">
             <p
               className={`text-xl md:text-2xl font-semibold font-display tracking-tight ${overallColor.text}`}
             >
@@ -212,7 +212,7 @@ export function ScoreCards({ scores, className }: ScoreCardsProps) {
         </div>
 
         {/* Dimension cards grid */}
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {SCORE_DIMENSIONS.map((dim) => (
             <DimensionCard key={dim.key} dimension={dim} score={scores[dim.key]} />
           ))}

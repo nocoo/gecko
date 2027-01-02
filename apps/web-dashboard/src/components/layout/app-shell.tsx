@@ -7,13 +7,13 @@ import {
   AppSkipLink,
 } from "@nocoo/basalt/components/app-shell";
 import { ContentIsland, SidebarDrawer, SidebarProvider } from "@nocoo/basalt/components/sidebar";
+import { Toaster } from "@nocoo/basalt/components/toast";
 import { TooltipProvider } from "@nocoo/basalt/components/tooltip";
 import { LinkProvider } from "@nocoo/basalt/providers/link";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-import { useIsMobile } from "@/hooks/use-mobile";
 import { getPageBreadcrumbs } from "@/lib/page-navigation";
 
 import { MobileNavProvider, useMobileNav } from "./mobile-nav-context";
@@ -34,6 +34,20 @@ function NextLinkAdapter({
   className?: string;
   children?: React.ReactNode;
 }) {
+  if (
+    href.startsWith("http://") ||
+    href.startsWith("https://") ||
+    href.startsWith("//") ||
+    href.startsWith("mailto:") ||
+    href.startsWith("tel:") ||
+    href.startsWith("/cdn-cgi/")
+  ) {
+    return (
+      <a href={href} className={className} {...props}>
+        {children}
+      </a>
+    );
+  }
   return (
     <Link href={href} className={className} {...props}>
       {children}
@@ -42,7 +56,6 @@ function NextLinkAdapter({
 }
 
 function AppShellInner({ children }: AppShellProps) {
-  const isMobile = useIsMobile();
   const { mobileOpen, setMobileOpen } = useMobileNav();
   const pathname = usePathname();
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -55,8 +68,7 @@ function AppShellInner({ children }: AppShellProps) {
     setMobileOpen(false);
   }, [pathname, setMobileOpen]);
 
-  const allBreadcrumbs = [{ label: "Home", href: "/" }, ...getPageBreadcrumbs(pathname)];
-  const breadcrumbs = isMobile ? allBreadcrumbs.slice(-1) : allBreadcrumbs;
+  const breadcrumbs = [{ label: "Home", href: "/" }, ...getPageBreadcrumbs(pathname)];
 
   return (
     <TooltipProvider delayDuration={0}>
@@ -64,46 +76,44 @@ function AppShellInner({ children }: AppShellProps) {
         <BasaltAppShell>
           <AppSkipLink href="#main-content">Skip to content</AppSkipLink>
 
-          {!isMobile && (
+          <div className="hidden md:flex">
             <SidebarProvider storageKey={SIDEBAR_COLLAPSED_KEY} defaultWidth={260}>
               <Sidebar ariaLabel="Main navigation" />
             </SidebarProvider>
-          )}
+          </div>
 
-          {isMobile && (
-            <SidebarDrawer
-              id="mobile-navigation-drawer"
-              open={mobileOpen}
-              onOpenChange={setMobileOpen}
-              returnFocusRef={menuButton}
-              title="Navigation"
-              description="Browse Gecko dashboard pages"
-            >
-              <Sidebar
-                ariaLabel="Navigation"
-                variant="mobile"
-                onNavigate={() => setMobileOpen(false)}
-                onDismiss={() => setMobileOpen(false)}
-              />
-            </SidebarDrawer>
-          )}
+          <SidebarDrawer
+            id="mobile-navigation-drawer"
+            open={mobileOpen}
+            onOpenChange={setMobileOpen}
+            returnFocusRef={menuButton}
+            title="Navigation"
+            description="Browse Gecko dashboard pages"
+          >
+            <Sidebar
+              ariaLabel="Navigation"
+              variant="mobile"
+              onNavigate={() => setMobileOpen(false)}
+              onDismiss={() => setMobileOpen(false)}
+            />
+          </SidebarDrawer>
 
           <AppMain>
             <AppHeader
+              titleAs="span"
               leading={
-                isMobile ? (
-                  <AppHeaderMenuButton
-                    ref={menuButton}
-                    label="Open navigation menu"
-                    aria-expanded={mobileOpen}
-                    aria-haspopup="dialog"
-                    aria-controls={mobileOpen ? "mobile-navigation-drawer" : undefined}
-                    onClick={() => {
-                      menuButton.current?.focus();
-                      setMobileOpen(true);
-                    }}
-                  />
-                ) : undefined
+                <AppHeaderMenuButton
+                  ref={menuButton}
+                  className="md:hidden"
+                  label="Open navigation menu"
+                  aria-expanded={mobileOpen}
+                  aria-haspopup="dialog"
+                  aria-controls={mobileOpen ? "mobile-navigation-drawer" : undefined}
+                  onClick={() => {
+                    menuButton.current?.focus();
+                    setMobileOpen(true);
+                  }}
+                />
               }
               breadcrumbs={breadcrumbs}
               breadcrumbsLabel="Breadcrumb"
@@ -115,11 +125,10 @@ function AppShellInner({ children }: AppShellProps) {
               }
             />
 
-            <div className="flex min-h-0 flex-1 flex-col px-2 pb-2 md:px-3 md:pb-3 overflow-hidden">
-              <ContentIsland>{children}</ContentIsland>
-            </div>
+            <ContentIsland>{children}</ContentIsland>
           </AppMain>
         </BasaltAppShell>
+        <Toaster />
       </LinkProvider>
     </TooltipProvider>
   );

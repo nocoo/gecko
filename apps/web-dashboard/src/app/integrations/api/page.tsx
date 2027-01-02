@@ -4,6 +4,11 @@ import { Badge } from "@nocoo/basalt/components/badge";
 import { Banner } from "@nocoo/basalt/components/banner";
 import { Button } from "@nocoo/basalt/components/button";
 import { Code } from "@nocoo/basalt/components/code";
+import {
+  Collapsible,
+  CollapsibleContent,
+  CollapsibleTrigger,
+} from "@nocoo/basalt/components/collapsible";
 import { Input } from "@nocoo/basalt/components/input";
 import { Label } from "@nocoo/basalt/components/label";
 import { LayerCard } from "@nocoo/basalt/components/layer-card";
@@ -143,13 +148,13 @@ function EndpointSection() {
                 <Label>{ep.label}</Label>
                 <p className="text-xs text-basalt-muted-foreground">{ep.description}</p>
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 flex items-center rounded-basalt-md bg-basalt-background ring-1 ring-basalt-border overflow-hidden">
+                  <div className="min-w-0 flex-1 flex items-center rounded-basalt-md bg-basalt-background ring-1 ring-basalt-border overflow-hidden">
                     <span
                       className={`shrink-0 px-3 py-2 text-xs font-mono font-semibold ${methodColors[ep.method]}`}
                     >
                       {ep.method}
                     </span>
-                    <code className="flex-1 px-3 py-2 text-xs font-mono break-all select-all">
+                    <code className="min-w-0 flex-1 px-3 py-2 text-xs font-mono break-all select-all">
                       {baseUrl}
                       {ep.path}
                     </code>
@@ -166,14 +171,14 @@ function EndpointSection() {
               </div>
 
               {/* Collapsible response example */}
-              <details className="group">
-                <summary className="cursor-pointer text-xs font-medium text-basalt-muted-foreground hover:text-basalt-foreground transition-colors select-none">
-                  Example response
-                </summary>
-                <pre className="mt-2 max-h-60 overflow-auto rounded-basalt-md bg-basalt-background p-3 text-xs font-mono ring-1 ring-basalt-border whitespace-pre-wrap">
-                  {ep.response}
-                </pre>
-              </details>
+              <Collapsible>
+                <CollapsibleTrigger>Example response</CollapsibleTrigger>
+                <CollapsibleContent unstyled>
+                  <pre className="mt-2 max-h-60 overflow-auto rounded-basalt-md bg-basalt-background p-3 text-xs font-mono ring-1 ring-basalt-border whitespace-pre-wrap">
+                    {ep.response}
+                  </pre>
+                </CollapsibleContent>
+              </Collapsible>
             </div>
           </LayerCard>
         ))}
@@ -319,7 +324,7 @@ function ApiKeysSection({
       <LayerCard>
         <div className="space-y-4">
           <Label htmlFor="new-key-name">Create New Key</Label>
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+          <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
             <Input
               id="new-key-name"
               className="min-w-0 flex-1"
@@ -362,6 +367,7 @@ function ApiKeysSection({
                   {editingId === k.id ? (
                     <div className="flex items-center gap-2">
                       <Input
+                        className="min-w-0 flex-1"
                         value={editName}
                         onChange={(e) => setEditName(e.target.value)}
                         onKeyDown={(e) => {
@@ -435,7 +441,7 @@ function ApiKeysSection({
           </DialogHeader>
 
           <div className="flex items-center gap-2">
-            <code className="flex-1 rounded-basalt-md bg-basalt-well px-3 py-2 text-xs font-mono break-all select-all">
+            <code className="min-w-0 flex-1 rounded-basalt-md bg-basalt-well px-3 py-2 text-xs font-mono break-all select-all">
               {revealedKey}
             </code>
             <Button
@@ -574,7 +580,7 @@ function TestSection() {
 
           {result && (
             <div className="space-y-2">
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <Badge tone={result.status >= 200 && result.status < 300 ? "success" : "danger"}>
                   <span className="font-mono">{result.status}</span>
                 </Badge>

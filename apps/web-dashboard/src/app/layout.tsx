@@ -1,6 +1,6 @@
 import { AccentProvider } from "@nocoo/basalt/providers/accent";
 import { ThemeProvider } from "@nocoo/basalt/providers/theme";
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import googleFonts from "next/font/google";
 
 import { AppShell } from "@/components/layout/app-shell";
@@ -19,6 +19,16 @@ const dmSans = DM_Sans({
   variable: "--font-dm-sans",
   weight: ["400", "500", "600", "700"],
 });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#f2f2f2" },
+    { media: "(prefers-color-scheme: dark)", color: "#131313" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://gecko.hexly.ai"),

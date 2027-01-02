@@ -471,7 +471,7 @@ export default function AppsPage() {
                 />
               </InputGroup>
             </div>
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex max-w-full items-center gap-2 shrink-0">
               <ArrowUpDown className="size-4 text-basalt-muted-foreground" strokeWidth={1.5} />
               <Select
                 value={`${sortField}-${sortDir}`}
@@ -483,7 +483,7 @@ export default function AppsPage() {
               >
                 <SelectTrigger
                   aria-label={`Sort apps by ${sortField}, ${sortDir === "asc" ? "ascending" : "descending"}`}
-                  className="w-44"
+                  className="w-44 max-w-full"
                 >
                   <SelectValue />
                 </SelectTrigger>
@@ -552,14 +552,14 @@ function AppsSkeleton() {
         <LayerCard key={i}>
           {/* Header */}
           <div className="flex items-start justify-between gap-3">
-            <div className="min-w-0 space-y-2">
-              <Skeleton width="8rem" height="1rem" />
-              <Skeleton width="12rem" height="0.75rem" />
+            <div className="min-w-0 flex-1 space-y-2">
+              <Skeleton width="8rem" height="1rem" className="max-w-full" />
+              <Skeleton width="12rem" height="0.75rem" className="max-w-full" />
             </div>
             <Skeleton width="6rem" height="0.75rem" className="shrink-0" />
           </div>
           {/* Metadata */}
-          <div className="mt-3 flex items-center gap-3">
+          <div className="mt-3 flex flex-wrap items-center gap-3">
             <Skeleton width="5rem" height="1.25rem" className="rounded-basalt-full" />
             <Skeleton width="3.5rem" height="1.25rem" className="rounded-basalt-full" />
             <Skeleton width="4rem" height="1.25rem" className="rounded-basalt-full" />
@@ -636,8 +636,8 @@ function AppRow({
   return (
     <LayerCard outlined={hasChange}>
       {/* Header: App name + stats */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-1">
+        <div className="min-w-0 flex-1">
           <p className="text-sm font-medium truncate">{app.appName}</p>
           <p className="text-xs text-basalt-muted-foreground truncate">{app.bundleId}</p>
         </div>
@@ -794,9 +794,9 @@ function AppRow({
             variant="ghost"
             size="sm"
             onClick={onToggleNoteExpand}
-            className="min-w-0 max-w-full"
+            className="min-w-0 shrink max-w-full"
           >
-            <span className="line-clamp-1">{effectiveNote}</span>
+            <span className="truncate">{effectiveNote}</span>
             <Pencil strokeWidth={1.5} />
           </Button>
         ) : (

@@ -500,7 +500,7 @@ function CategoryRow({
 }) {
   return (
     <LayerCard>
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-3 min-w-0">
           <CategoryPill title={category.title} icon={category.icon} colorKey={category.slug} />
           {category.isDefault && (

@@ -72,18 +72,18 @@ function ProfileSection({ user }: { user: MeUser | null }) {
       <LayerCard>
         <div className="space-y-4">
           <div className="flex items-center gap-4">
-            <div className="size-14 rounded-basalt-full bg-basalt-well flex items-center justify-center ring-2 ring-basalt-border">
+            <div className="size-14 shrink-0 rounded-basalt-full bg-basalt-well flex items-center justify-center ring-2 ring-basalt-border">
               <User className="size-6 text-basalt-muted-foreground" />
             </div>
-            <div>
-              <p className="font-medium">{user?.name ?? "—"}</p>
+            <div className="min-w-0">
+              <p className="truncate font-medium">{user?.name ?? "—"}</p>
               <p className="text-sm text-basalt-muted-foreground">Managed by Cloudflare Access</p>
             </div>
           </div>
 
           <Separator />
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <InfoField icon={<User className="size-4" />} label="Name" value={user?.name ?? "—"} />
             <InfoField
               icon={<Mail className="size-4" />}
@@ -107,7 +107,7 @@ function InfoField({
   value: string;
 }) {
   return (
-    <div className="space-y-1">
+    <div className="min-w-0 space-y-1">
       <div className="flex items-center gap-2 text-basalt-muted-foreground">
         {icon}
         <span className="text-xs">{label}</span>
@@ -359,7 +359,7 @@ function NotificationsSection() {
         <div className="space-y-4">
           {/* Auto-summarize toggle */}
           <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-3">
+            <div className="flex min-w-0 flex-1 items-start gap-3">
               <div className="flex size-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-well">
                 <Sparkles className="size-5 text-basalt-muted-foreground" strokeWidth={1.5} />
               </div>
@@ -383,7 +383,7 @@ function NotificationsSection() {
           {/* Email notifications */}
           <div className="space-y-4">
             <div className="flex items-start justify-between gap-4">
-              <div className="flex items-start gap-3">
+              <div className="flex min-w-0 flex-1 items-start gap-3">
                 <div className="flex size-9 shrink-0 items-center justify-center rounded-basalt-md bg-basalt-well">
                   <Mail className="size-5 text-basalt-muted-foreground" strokeWidth={1.5} />
                 </div>
@@ -404,7 +404,7 @@ function NotificationsSection() {
 
             {/* Email address input - only show when enabled */}
             {settings.emailEnabled && (
-              <div className="ml-12 space-y-2">
+              <div className="space-y-2 sm:ml-12">
                 <Label htmlFor="email-address">Email address</Label>
                 <Input
                   id="email-address"
@@ -414,7 +414,7 @@ function NotificationsSection() {
                   onChange={(e) => setSettings((s) => ({ ...s, emailAddress: e.target.value }))}
                   onBlur={() => handleSave({ emailAddress: settings.emailAddress })}
                   disabled={saving}
-                  className="max-w-sm"
+                  className="w-full max-w-sm"
                 />
               </div>
             )}
